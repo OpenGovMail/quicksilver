@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -31,24 +31,25 @@
     />
     <meta
       property="og:image"
-      content="https://opengovmail.github.io/quicksilver/og-image.jpg"
+      content="https://opensource.lk/assets/images/projects/OpenGovMail.png"
     />
     <meta
       property="og:image:secure_url"
-      content="https://opengovmail.github.io/quicksilver/og-image.jpg"
+      content="https://opensource.lk/assets/images/projects/OpenGovMail.png"
     />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1424" />
-    <meta property="og:image:height" content="752" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
     <meta
       property="og:image:alt"
-      content="Quicksilver 3D Sri Lanka diorama featuring iconic landmarks, Sinhala Ayubowan, and Tamil Vanakkam multilingual email concept."
+      content="OpenGovMail logo: a winged envelope in the colors of the Sri Lankan flag—green, orange, yellow, and maroon."
     />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="si_LK" />
     <meta property="og:locale:alternate" content="ta_LK" />
 
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@LSF_LK" />
     <meta
       name="twitter:url"
       content="https://opengovmail.github.io/quicksilver/"
@@ -60,11 +61,11 @@
     />
     <meta
       name="twitter:image"
-      content="https://opengovmail.github.io/quicksilver/og-image.jpg"
+      content="https://opensource.lk/assets/images/projects/OpenGovMail.png"
     />
     <meta
       name="twitter:image:alt"
-      content="Quicksilver Email 2.0 diorama with Sri Lankan landmarks and multilingual greetings"
+      content="OpenGovMail logo: a winged envelope in the colors of the Sri Lankan flag—green, orange, yellow, and maroon."
     />
     <script type="application/ld+json">
       {
@@ -74,20 +75,38 @@
             "@type": "Organization",
             "@id": "https://github.com/OpenGovMail#organization",
             "name": "OpenGovMail",
-            "url": "https://github.com/OpenGovMail"
+            "url": "https://github.com/OpenGovMail",
+            "sameAs": [
+              "https://x.com/LSF_LK",
+              "https://www.facebook.com/lankasoftwarefoundation/"
+            ]
+          },
+          {
+            "@type": "Project",
+            "@id": "https://opensource.lk/projects/OpenGovMail/#project",
+            "name": "OpenGovMail",
+            "url": "https://opensource.lk/projects/OpenGovMail/",
+            "foundingDate": "2025-05-01",
+            "logo": "https://opensource.lk/assets/images/projects/OpenGovMail.png",
+            "parentOrganization": {
+              "@id": "https://opensource.lk/#organization"
+            },
+            "sameAs": ["https://github.com/OpenGovMail"]
           },
           {
             "@type": "WebApplication",
             "@id": "https://opengovmail.github.io/quicksilver/#webapp",
             "name": "Quicksilver",
             "url": "https://opengovmail.github.io/quicksilver/",
-            "image": "https://opengovmail.github.io/quicksilver/og-image.jpg",
+            "image": "https://opensource.lk/assets/images/projects/OpenGovMail.png",
             "description": "A modern React-based email client implementing the Email 2.0 vision: conversational messaging UI, security by design, offline-first capabilities, and multilingual support.",
             "applicationCategory": "CommunicationApplication",
             "operatingSystem": "All modern web browsers",
             "browserRequirements": "Requires JavaScript and HTML5 support (Chrome, Firefox, Safari, Edge)",
             "inLanguage": ["en", "ta", "si"],
             "codeRepository": "https://github.com/OpenGovMail/quicksilver",
+            "isAccessibleForFree": true,
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
             "author": {
               "@id": "https://github.com/OpenGovMail#organization"
             },
