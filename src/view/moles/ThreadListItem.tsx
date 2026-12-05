@@ -1,7 +1,6 @@
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { Avatar, Box, Typography } from "@mui/material";
-import React from "react";
 import { getAvatarColor, getInitials } from "../_constants/avatarUtils";
 import Timestamp from "../atoms/Timestamp";
 
@@ -25,13 +24,17 @@ const ThreadListItem = ({
   const participantName = participants?.[0]?.name || "Unknown";
   const isUnread = unreadCount > 0;
 
+  const onPrefetchInteraction = () => {
+    onPrefetch?.(id);
+  };
+
   return (
     <Box
       onClick={() => onClick(id)}
       // Predictive prefetch (proposal §7): warm this thread's body into the
       // cache the moment the pointer/focus lands on it, so the open is instant.
-      onMouseEnter={onPrefetch ? () => onPrefetch(id) : undefined}
-      onFocus={onPrefetch ? () => onPrefetch(id) : undefined}
+      onMouseEnter={onPrefetchInteraction}
+      onFocus={onPrefetchInteraction}
       sx={{
         position: "relative",
         display: "flex",

@@ -1,13 +1,78 @@
 import EditIcon from "@mui/icons-material/Edit";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import { Box, Fab, useMediaQuery, useTheme } from "@mui/material";
-import { useMemo, useState } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  startTransition,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Outlet, useMatch } from "react-router-dom";
-import { useData } from "../../nonview/core/DataContext";
+import { type Thread, useData } from "../../nonview/core/DataContext";
 import EmptyState from "../atoms/EmptyState";
 import AppLayout from "../moles/AppLayout";
 import { useCompose } from "../moles/ComposeProvider";
 import ThreadList from "../moles/ThreadList";
+import { useMiniSearch } from "react-minisearch";
+
+const SIDEBAR_WIDTH_KEY = "quicksilver_sidebar_width";
+const SIDEBAR_MIN_WIDTH = 280;
+const SIDEBAR_MAX_WIDTH = 560;
+const SIDEBAR_DEFAULT_WIDTH = 360;
+
+function clampSidebarWidth(width: number): number {
+  return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width));
+}
+
+function readSidebarWidth(): number {
+  try {
+    const stored = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    if (!Number.isFinite(stored) || stored <= 0) return SIDEBAR_DEFAULT_WIDTH;
+    return clampSidebarWidth(stored);
+  } catch {
+    return SIDEBAR_DEFAULT_WIDTH;
+  }
+}
+
+const MINI_SEARCH_OPTIONS = {
+  fields: ["subject", "lastMessage", "participants"],
+
+  extractField: (document: Thread, fieldName: string) => {
+    if (fieldName === "id") {
+      return (document as any).id ?? (document as any).threadId ?? "";
+    }
+    if (fieldName === "participants") {
+      return (
+        document.participants
+          ?.map((p) => {
+            const email = (p as { email?: string })?.email ?? "";
+            return `${p.name ?? ""} ${email}`.trim();
+          })
+          .filter(Boolean)
+          .join(" ") ?? ""
+      );
+    }
+    const val = (document as Record<string, any>)[fieldName];
+    if (typeof val === "string") return val;
+    if (val && typeof val === "object") {
+      return val.snippet ?? val.text ?? val.body ?? "";
+    }
+    return val != null ? String(val) : "";
+  },
+
+  searchOptions: {
+    prefix: true,
+    fuzzy: 0.2,
+    boost: { subject: 2 },
+  },
+};
 
 function MailPage() {
   const theme = useTheme();
@@ -25,28 +90,144 @@ function MailPage() {
   } = useData();
   const { openCompose } = useCompose();
   const [searchQuery, setSearchQuery] = useState("");
+  const deferQuery = useDeferredValue(searchQuery, "");
+  const queryRef = useRef(deferQuery);
 
-  const thread = threadId ? getThread(threadId) : undefined;
+  useEffect(() => {
+    queryRef.current = deferQuery;
+  }, [deferQuery]);
+
+  const { search, searchResults, clearSearch, removeAll, addAll } =
+    useMiniSearch<Thread>(emailThreads ?? [], MINI_SEARCH_OPTIONS);
+
+  const [sidebarWidth, setSidebarWidth] = useState(readSidebarWidth);
+  const [resizingSidebar, setResizingSidebar] = useState(false);
+  const dragStart = useRef({ x: 0, width: SIDEBAR_DEFAULT_WIDTH });
+
+  useEffect(() => {
+    if (resizingSidebar) return;
+    try {
+      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sidebarWidth));
+    } catch {}
+  }, [sidebarWidth, resizingSidebar]);
+
+  useEffect(() => {
+    if (!resizingSidebar) return;
+
+    const prevCursor = document.body.style.cursor;
+    const prevUserSelect = document.body.style.userSelect;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    let rafId: number | null = null;
+    let latestClientX = 0;
+
+    const handleMove = (event: PointerEvent) => {
+      latestClientX = event.clientX;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        const delta = latestClientX - dragStart.current.x;
+        setSidebarWidth(clampSidebarWidth(dragStart.current.width + delta));
+        rafId = null;
+      });
+    };
+
+    const stopResizing = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      setResizingSidebar(false);
+    };
+
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", stopResizing);
+    window.addEventListener("pointercancel", stopResizing);
+    window.addEventListener("blur", stopResizing);
+
+    return () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevUserSelect;
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", stopResizing);
+      window.removeEventListener("pointercancel", stopResizing);
+      window.removeEventListener("blur", stopResizing);
+    };
+  }, [resizingSidebar]);
+
+  const prevThreadsRef = useRef(emailThreads);
+  useEffect(() => {
+    if (prevThreadsRef.current === emailThreads) return;
+    prevThreadsRef.current = emailThreads;
+
+    removeAll();
+    if (emailThreads?.length) {
+      addAll(emailThreads);
+    }
+    const query = queryRef.current.trim();
+    if (query) {
+      startTransition(() => {
+        search(query);
+      });
+    }
+  }, [emailThreads, removeAll, addAll, search]);
+
+  useEffect(() => {
+    const query = deferQuery.trim();
+    if (query) {
+      startTransition(() => {
+        search(query);
+      });
+    } else {
+      startTransition(() => {
+        clearSearch();
+      });
+    }
+  }, [deferQuery, search, clearSearch]);
+
+  const startResize = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      dragStart.current = { x: event.clientX, width: sidebarWidth };
+      setResizingSidebar(true);
+    },
+    [sidebarWidth],
+  );
+
+  const resizeWithKeyboard = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Home") {
+        event.preventDefault();
+        setSidebarWidth(SIDEBAR_MIN_WIDTH);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setSidebarWidth(SIDEBAR_MAX_WIDTH);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const delta = event.key === "ArrowLeft" ? -16 : 16;
+        setSidebarWidth((width) => clampSidebarWidth(width + delta));
+      }
+    },
+    [],
+  );
+
+  const thread = !isDesktop && threadId ? getThread(threadId) : undefined;
+  const hasQuery = Boolean(deferQuery.trim());
 
   const filteredThreads = useMemo(() => {
-    if (!searchQuery) return emailThreads;
-    const query = searchQuery.toLowerCase();
-    return emailThreads.filter(
-      (thread) =>
-        thread.subject.toLowerCase().includes(query) ||
-        thread.lastMessage.toLowerCase().includes(query) ||
-        thread.participants.some((p) => p.name.toLowerCase().includes(query)),
-    );
-  }, [emailThreads, searchQuery]);
+    if (!hasQuery) return emailThreads ?? [];
+    return searchResults ?? [];
+  }, [hasQuery, searchResults, emailThreads]);
 
   const list = (
     <ThreadList
       threads={filteredThreads}
       loading={loading}
-      emptyMessage={
-        searchQuery ? "No emails match your search" : "No emails yet"
-      }
-      onRefresh={searchQuery ? undefined : refreshActive}
+      emptyMessage={hasQuery ? "No emails match your search" : "No emails yet"}
+      onRefresh={hasQuery ? undefined : refreshActive}
       live={realtimeConnected}
       onPrefetch={prefetchMessages}
       selectedThreadId={threadId}
@@ -63,7 +244,7 @@ function MailPage() {
       onSearch={setSearchQuery}
       actions={
         isDesktop
-          ? [{ icon: EditIcon, label: "Compose", onClick: () => openCompose() }]
+          ? [{ icon: EditIcon, label: "Compose", onClick: openCompose }]
           : []
       }
     >
@@ -74,6 +255,8 @@ function MailPage() {
           sx={(muiTheme) => ({
             display: "flex",
             height: "100%",
+            cursor: resizingSidebar ? "col-resize" : "default",
+            userSelect: resizingSidebar ? "none" : "auto",
             ...muiTheme.applyStyles("dark", {
               background:
                 "radial-gradient(circle at 50% 0%, #1A1A2E 0%, #0E0E0F 100%)",
@@ -84,7 +267,7 @@ function MailPage() {
               "The HUD Layer"). */}
           <Box
             sx={(muiTheme) => ({
-              width: 360,
+              width: sidebarWidth,
               borderRight: 1,
               borderColor: "divider",
               height: "100%",
@@ -98,6 +281,46 @@ function MailPage() {
           >
             {list}
           </Box>
+          <Box
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize mail list"
+            aria-valuemin={SIDEBAR_MIN_WIDTH}
+            aria-valuemax={SIDEBAR_MAX_WIDTH}
+            aria-valuenow={Math.round(sidebarWidth)}
+            tabIndex={0}
+            onPointerDown={startResize}
+            onKeyDown={resizeWithKeyboard}
+            onDoubleClick={() => setSidebarWidth(SIDEBAR_DEFAULT_WIDTH)}
+            sx={{
+              width: 6,
+              flexShrink: 0,
+              cursor: "col-resize",
+              position: "relative",
+              zIndex: 2,
+              outline: "none",
+              touchAction: "none",
+              "&::after": {
+                content: '""',
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: 2,
+                borderRadius: 1,
+                backgroundColor: resizingSidebar ? "#00F2FF" : "transparent",
+                boxShadow: resizingSidebar
+                  ? "0 0 10px rgba(0, 242, 255, 0.5)"
+                  : "none",
+                transition: "background-color 0.15s, box-shadow 0.15s",
+              },
+              "&:hover::after, &:focus-visible::after": {
+                backgroundColor: "#00F2FF",
+                boxShadow: "0 0 10px rgba(0, 242, 255, 0.5)",
+              },
+            }}
+          />
           {/* Conversation pane: slightly more opaque surface so the two panes
               read as distinct glass layers. */}
           <Box
