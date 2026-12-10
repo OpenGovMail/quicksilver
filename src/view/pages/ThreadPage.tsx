@@ -317,20 +317,26 @@ function ThreadPage() {
   }, [messages, deletedMessages]);
 
   const isModalOpen = replyMode !== null;
+  const isHotKeyEnabled = !isModalOpen && Boolean(thread);
   useHotkeys([
     {
       hotkey: "R",
       callback: () => setReplyMode("reply"),
-      options: { enabled: !isModalOpen },
+      options: { enabled: isHotKeyEnabled },
     },
     {
       hotkey: "A",
       callback: () => setReplyMode("replyAll"),
-      options: { enabled: !isModalOpen },
+      options: { enabled: isHotKeyEnabled },
     },
     {
       hotkey: "F",
       callback: () => setReplyMode("forward"),
+      options: { enabled: isHotKeyEnabled },
+    },
+    {
+      hotkey: "Escape",
+      callback: () => startTransition(() => navigate("/")),
       options: { enabled: !isModalOpen },
     },
   ]);
