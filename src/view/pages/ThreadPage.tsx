@@ -1,6 +1,14 @@
 import { Alert, Box, CircularProgress, Snackbar } from "@mui/material";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useNavigate, useParams } from "react-router";
 import EmptyState from "../atoms/EmptyState";
 import ReplyBar from "../moles/ReplyBar";
 import ThreadHeader from "../moles/ThreadHeader";
@@ -283,7 +291,7 @@ function ThreadPage() {
           setMessages(remainingFetched);
           setToast("Message permanently deleted");
           if (remainingFetched.length === 0 && remainingDeleted.length === 0) {
-            navigate("/", { replace: true });
+            startTransition(() => navigate("/", { replace: true }));
           }
           break;
         }

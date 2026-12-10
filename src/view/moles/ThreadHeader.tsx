@@ -6,7 +6,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 // Subject-only header (issue #40): thread-level action icons are gone — every
 // action now lives on the individual message (hover kebab / right-click menu),
