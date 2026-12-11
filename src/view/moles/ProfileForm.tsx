@@ -65,9 +65,10 @@ const profileSchema = z
   .object({
     name: z.string().trim().min(1, "Name is required"),
     email: z
-      .email("Please enter a valid email address")
+      .string()
       .trim()
-      .min(1, "Email is required"),
+      .min(1, "Email is required")
+      .pipe(z.email("Email is invalid")),
     currentPassword: z.string().optional().default(""),
     newPassword: z.string().optional().default(""),
     confirmPassword: z.string().optional().default(""),

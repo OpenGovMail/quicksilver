@@ -1,6 +1,6 @@
 import { Box, Container, Link, Typography } from "@mui/material";
 import { useState } from "react";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router";
 import PasswordResetForm from "../moles/PasswordResetForm";
 
 function ForgotPasswordPage() {
