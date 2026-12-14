@@ -5,7 +5,7 @@ import {
   ThemeProvider,
 } from "@mui/material";
 import { lazy, startTransition, Suspense } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate } from "react-router";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { AccountProvider } from "./nonview/core/AccountContext";
 import { AuthProvider } from "./nonview/core/AuthContext";

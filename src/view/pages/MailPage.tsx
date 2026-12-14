@@ -14,7 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Outlet, useMatch } from "react-router-dom";
+import { Outlet, useMatch } from "react-router";
 import { type Thread, useData } from "../../nonview/core/DataContext";
 import EmptyState from "../atoms/EmptyState";
 import AppLayout from "../moles/AppLayout";

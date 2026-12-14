@@ -3,7 +3,6 @@ import DownloadIcon from "@mui/icons-material/Download";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Box, IconButton } from "@mui/material";
-import React from "react";
 import AttachmentInfo from "../atoms/AttachmentInfo";
 
 // Which MIME types the in-app viewer can render inline (see AttachmentViewer).

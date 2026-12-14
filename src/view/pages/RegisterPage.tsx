@@ -1,6 +1,6 @@
 import { Box, Container, Link, Typography } from "@mui/material";
 import { useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router";
 import { useAccount } from "../../nonview/core/AccountContext";
 import RegistrationForm, {
   type RegistrationFormData,

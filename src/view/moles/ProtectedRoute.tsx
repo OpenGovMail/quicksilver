@@ -1,5 +1,5 @@
 import { Box, CircularProgress } from "@mui/material";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { useAccount } from "../../nonview/core/AccountContext";
 
 function ProtectedRoute({ children }) {

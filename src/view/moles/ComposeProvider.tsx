@@ -1,5 +1,6 @@
 import { Snackbar } from "@mui/material";
 import {
+  Activity,
   createContext,
   lazy,
   type ReactNode,
@@ -45,7 +46,7 @@ export const ComposeProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ComposeContext.Provider value={{ openCompose }}>
       {children}
-      {open && (
+      <Activity mode={open ? "visible" : "hidden"}>
         <Suspense fallback={null}>
           <ComposeDialog
             open
@@ -58,7 +59,8 @@ export const ComposeProvider = ({ children }: { children: ReactNode }) => {
             }}
           />
         </Suspense>
-      )}
+      </Activity>
+
       <Snackbar
         open={sentToast}
         autoHideDuration={4000}

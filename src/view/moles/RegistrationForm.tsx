@@ -60,7 +60,11 @@ const EMAIL_PROVIDERS = {
 const registrationSchema = z
   .object({
     name: z.string().trim().min(1, "Name is required"),
-    email: z.email("Email is invalid").min(1, "Email is required").trim(),
+    email: z
+      .string()
+      .trim()
+      .min(1, "Email is required")
+      .pipe(z.email("Email is invalid")),
     password: z
       .string()
       .min(1, "Password is required")

@@ -4,7 +4,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { Box, CircularProgress, IconButton, Typography } from "@mui/material";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { startTransition, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import EmptyState from "../atoms/EmptyState";
 import ThreadListSkeleton from "../atoms/ThreadListSkeleton";
 import ThreadListItem from "./ThreadListItem";

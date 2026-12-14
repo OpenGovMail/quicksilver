@@ -12,8 +12,8 @@ import {
   useTheme,
 } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
-import React, { startTransition } from "react";
-import { useNavigate } from "react-router-dom";
+import { startTransition } from "react";
+import { useNavigate } from "react-router";
 import { useAccount } from "../../nonview/core/AccountContext";
 import { getInitials } from "../_constants/avatarUtils";
 import SearchBar from "./SearchBar";

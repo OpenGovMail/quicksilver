@@ -1,5 +1,5 @@
 import { startTransition } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import type { Address } from "../../nonview/api/types";
 import AppLayout from "../moles/AppLayout";
 import ComposePanel from "../moles/ComposePanel";
