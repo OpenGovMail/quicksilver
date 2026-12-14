@@ -1,0 +1,2 @@
+import{s as e}from"./Typography-BGC0Ibdd.js";import{Yt as t}from"./compiler-runtime-D1bMJsyp.js";var n=t(),r=e((0,n.jsx)(`path`,{d:`M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z`}),`DeleteOutline`);export{r as t};
+//# sourceMappingURL=DeleteOutline-TWUfkBAc.js.map

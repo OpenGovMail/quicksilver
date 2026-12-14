@@ -1,0 +1,2 @@
+import{Mt as e,jt as t}from"./compiler-runtime-D1bMJsyp.js";function n(t){return e(`MuiListItemText`,t)}var r=t(`MuiListItemText`,[`root`,`multiline`,`dense`,`inset`,`primary`,`secondary`]);export{r as n,n as t};
+//# sourceMappingURL=listItemTextClasses-D-1vC0Xa.js.map
