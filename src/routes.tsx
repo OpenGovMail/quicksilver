@@ -5,6 +5,7 @@ import {
   RootLayout,
   RouteFallback,
 } from "./RootLayout";
+import { mailLoader, threadLoader } from "./nonview/query/loaders";
 
 const LEGACY_MAILBOX_ALIASES = [
   "inbox",
@@ -49,6 +50,7 @@ const routes: RouteObject[] = [
         children: [
           {
             path: "/",
+            loader: mailLoader,
             lazy: {
               Component: async () =>
                 (await import("./view/pages/MailPage")).default,
@@ -56,6 +58,7 @@ const routes: RouteObject[] = [
             children: [
               {
                 path: "thread/:threadId",
+                loader: threadLoader,
                 lazy: {
                   Component: async () =>
                     (await import("./view/pages/ThreadPage")).default,

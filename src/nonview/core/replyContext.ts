@@ -8,7 +8,7 @@
 
 import type { Address } from "../api/types";
 import { escapeHtml, plainTextToHtml } from "../email/plainText";
-import type { Thread, ThreadMessage } from "./DataContext";
+import type { Thread, ThreadMessage } from "../query/mailHelpers";
 
 export type ReplyMode = "reply" | "replyAll" | "forward";
 

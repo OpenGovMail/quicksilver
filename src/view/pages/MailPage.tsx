@@ -21,6 +21,9 @@ import AppLayout from "../moles/AppLayout";
 import { useCompose } from "../moles/ComposeProvider";
 import ThreadList from "../moles/ThreadList";
 import { useMiniSearch } from "react-minisearch";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import { usePrefetchThread } from "../../nonview/query/usePrefetchThread";
+import { useRealtimeConnected } from "../../nonview/query/useMailSync";
 
 const SIDEBAR_WIDTH_KEY = "quicksilver_sidebar_width";
 const SIDEBAR_MIN_WIDTH = 280;
@@ -83,16 +86,23 @@ function MailPage() {
   const {
     emailThreads,
     loading,
-    refreshActive,
-    realtimeConnected,
-    prefetchMessages,
+    page,
+    total,
+    pageSize,
+    pageLoading,
+    nextPage,
+    prevPage,
+    refresh,
     getThread,
-  } = useData();
+    hasMore,
+    prefetchNextPage,
+  } = useMailboxData();
+  const prefetchThread = usePrefetchThread();
   const { openCompose } = useCompose();
   const [searchQuery, setSearchQuery] = useState("");
   const deferQuery = useDeferredValue(searchQuery, "");
   const queryRef = useRef(deferQuery);
-
+  const realtimeConnected = useRealtimeConnected();
   useEffect(() => {
     queryRef.current = deferQuery;
   }, [deferQuery]);
@@ -215,22 +225,28 @@ function MailPage() {
   );
 
   const thread = !isDesktop && threadId ? getThread(threadId) : undefined;
-  const hasQuery = Boolean(deferQuery.trim());
 
-  const filteredThreads = useMemo(() => {
-    if (!hasQuery) return emailThreads ?? [];
-    return searchResults ?? [];
-  }, [hasQuery, searchResults, emailThreads]);
-
+  const displayedThreads = useMemo(() => {
+    if (!deferQuery.trim()) return emailThreads;
+    return searchResults ?? emailThreads;
+  }, [deferQuery, searchResults, emailThreads]);
   const list = (
     <ThreadList
-      threads={filteredThreads}
+      threads={displayedThreads}
       loading={loading}
-      emptyMessage={hasQuery ? "No emails match your search" : "No emails yet"}
-      onRefresh={hasQuery ? undefined : refreshActive}
+      emptyMessage={deferQuery ? "No matching emails" : "No emails found"}
+      selectedThreadId={matchThread?.params.threadId ?? null}
+      page={page}
+      total={total}
+      pageSize={pageSize}
+      pageLoading={pageLoading}
+      onNext={() => nextPage("inbox")}
+      onPrev={() => prevPage("inbox")}
+      onRefresh={refresh}
       live={realtimeConnected}
-      onPrefetch={prefetchMessages}
-      selectedThreadId={threadId}
+      hasMore={hasMore}
+      onPrefetchNext={prefetchNextPage}
+      onPrefetch={(threadId) => prefetchThread(threadId, getThread(threadId))}
     />
   );
 

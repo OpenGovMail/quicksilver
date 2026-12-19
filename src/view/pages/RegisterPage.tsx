@@ -14,12 +14,16 @@ function RegisterPage() {
   const handleSubmit = async (data: RegistrationFormData) => {
     setLoading(true);
     try {
-      await addAccount(data);
+      await addAccount({
+        ...data,
+        email: data.email ?? data.emailAddress,
+      });
       navigate("/");
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       throw error;
     }
-    setLoading(false);
   };
 
   return (

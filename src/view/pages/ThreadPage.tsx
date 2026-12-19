@@ -1,4 +1,5 @@
 import { Alert, Box, CircularProgress, Snackbar } from "@mui/material";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import {
   lazy,
   startTransition,
@@ -9,6 +10,23 @@ import {
   useState,
 } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useAccount } from "../../nonview/core/AccountContext";
+import {
+  buildReplyContext,
+  type ReplyMode,
+} from "../../nonview/core/replyContext";
+import { plainTextToHtml } from "../../nonview/email/plainText";
+import type { Thread, ThreadMessage } from "../../nonview/query/mailHelpers";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import {
+  useArchiveThread,
+  useDeleteMessagePermanently,
+  useDeleteThread,
+  useMarkThreadRead,
+  useRestoreMessage,
+  useSendEmail,
+} from "../../nonview/query/useMailMutations";
+import { useThreadMessages } from "../../nonview/query/useThreadMessages";
 import EmptyState from "../atoms/EmptyState";
 import ReplyBar from "../moles/ReplyBar";
 import ThreadHeader from "../moles/ThreadHeader";
@@ -18,66 +36,83 @@ import ThreadView from "../moles/ThreadView";
 // it out of the main bundle — only load it when the user opens a reply popup.
 const ComposeDialog = lazy(() => import("../moles/ComposeDialog"));
 
-import { useAccount } from "../../nonview/core/AccountContext";
-import { type ThreadMessage, useData } from "../../nonview/core/DataContext";
-import {
-  buildReplyContext,
-  type ReplyMode,
-} from "../../nonview/core/replyContext";
-import { plainTextToHtml } from "../../nonview/email/plainText";
-import { useHotkeys } from "@tanstack/react-hotkeys";
-
 function ThreadPage() {
   const { threadId } = useParams();
   const navigate = useNavigate();
+  const { activeAccount } = useAccount();
   const {
+    accountId,
+    roles,
     getThread,
-    getMessages,
-    getCachedMessages,
-    markAsRead,
-    markAsUnread,
-    deleteThread,
-    archiveThread,
-    restoreMessage,
-    deleteMessagePermanently,
     downloadAttachment,
     fetchAttachment,
-    sendEmail,
     loading,
-  } = useData();
-  const { activeAccount } = useAccount();
+  } = useMailboxData();
+
+  const liveThread = threadId ? getThread(threadId) : undefined;
 
   // Hold on to the last live thread: when every message of a conversation is
   // moved to Trash the grouped thread disappears from the lists, but the page
   // must keep rendering so the trashed messages can be restored or purged.
-  const liveThread = threadId ? getThread(threadId) : undefined;
-  const [heldThread, setHeldThread] = useState(liveThread);
+  const [heldThread, setHeldThread] = useState<Thread | undefined>(liveThread);
   useEffect(() => {
     setHeldThread(undefined);
   }, [threadId]);
   useEffect(() => {
     if (liveThread) setHeldThread(liveThread);
   }, [liveThread]);
-  const thread = liveThread || heldThread;
 
-  const [messages, setMessages] = useState([]);
-  // Messages moved to Trash but kept visible in an "In Trash" state. Held
-  // separately from `messages` so conversation refetches (which no longer
-  // include them) don't wipe them.
+  const thread = liveThread ?? heldThread;
+
+  const sourceIds = useMemo(
+    () =>
+      thread?.sourceThreadIds?.length
+        ? thread.sourceThreadIds
+        : threadId
+          ? [threadId]
+          : [],
+    [thread, threadId],
+  );
+
+  // Server state: fetched in parallel from React Query + Dexie L2 cache.
+  const {
+    messages,
+    isInitialLoading: messagesLoading,
+    error: messagesErr,
+  } = useThreadMessages(accountId || null, sourceIds);
+  const messagesError = messagesErr?.message ?? null;
+
+  // Mutations (TkDodo #29 concurrent optimistic updates).
+  const markReadMutation = useMarkThreadRead(accountId);
+  const deleteThreadMutation = useDeleteThread(accountId, roles.trash);
+  const archiveThreadMutation = useArchiveThread(accountId, roles.archive);
+  const restoreMessageMutation = useRestoreMessage(
+    accountId,
+    roles.trash,
+    roles.inbox,
+  );
+  const deletePermanentMutation = useDeleteMessagePermanently(
+    accountId,
+    roles.trash,
+  );
+  const sendEmailMutation = useSendEmail(accountId);
+
+  // Local overlay state (bridges sync gaps without mutating React Query's array).
   const [deletedMessages, setDeletedMessages] = useState<ThreadMessage[]>([]);
-  const [messagesLoading, setMessagesLoading] = useState(false);
-  const [messagesError, setMessagesError] = useState(null);
+  const [localMessages, setLocalMessages] = useState<ThreadMessage[]>([]);
+  const [archivedIds, setArchivedIds] = useState<Set<string>>(() => new Set());
+  const [restoredIds, setRestoredIds] = useState<Set<string>>(() => new Set());
+  const [purgedIds, setPurgedIds] = useState<Set<string>>(() => new Set());
 
   // Inline quick-reply draft, typed straight into the reply bar.
   const [draftText, setDraftText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [sendError, setSendError] = useState(null);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  // Reply/forward compose popup state — opened via the reply bar's pen icon
-  // (customize), Reply all, or a message's context/kebab menu.
+  // Reply/forward compose popup state.
   const [replyMode, setReplyMode] = useState<ReplyMode | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
   // After the user explicitly marks a message unread, don't let the auto
   // mark-as-read effect immediately flip it back while they stay on the
   // thread. Reset when they navigate to a different thread.
@@ -85,25 +120,62 @@ function ThreadPage() {
   useEffect(() => {
     suppressAutoRead.current = false;
     setDeletedMessages([]);
+    setLocalMessages([]);
+    setArchivedIds(new Set());
+    setRestoredIds(new Set());
+    setPurgedIds(new Set());
+    setSendError(null);
+    setActionError(null);
   }, [threadId]);
+
+  // Fetched messages + local overlays, oldest-first.
+  const displayMessages = useMemo(() => {
+    const fetched = messages
+      .filter(
+        (m) => !archivedIds.has(m.sourceThreadId ?? "") && !purgedIds.has(m.id),
+      )
+      .map((m) => {
+        if (restoredIds.has(m.id)) return { ...m, deleted: false };
+        if (deletedMessages.some((d) => d.id === m.id)) {
+          return { ...m, deleted: true };
+        }
+        return m;
+      });
+
+    const fetchedIds = new Set(fetched.map((m) => m.id));
+    const fallbackDeleted = deletedMessages.filter(
+      (m) => !fetchedIds.has(m.id) && !purgedIds.has(m.id),
+    );
+
+    return [...fetched, ...fallbackDeleted, ...localMessages].sort(
+      (a, b) =>
+        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+    );
+  }, [
+    messages,
+    deletedMessages,
+    localMessages,
+    archivedIds,
+    restoredIds,
+    purgedIds,
+  ]);
 
   const replyCtx = useMemo(() => {
     if (!replyMode || !thread) return null;
     const ctx = buildReplyContext(
       replyMode,
       thread,
-      messages,
+      displayMessages,
       activeAccount?.email,
     );
-    // Carry over whatever the user already typed inline into the popup.
     if (replyMode === "reply" && draftText.trim()) {
       return { ...ctx, initial: { ...ctx.initial, body: draftText } };
     }
     return ctx;
-  }, [replyMode, thread, messages, activeAccount, draftText]);
+  }, [replyMode, thread, displayMessages, activeAccount, draftText]);
 
   const appendLocalMessage = (content: string, contentHtml?: string) => {
-    setMessages((prev) => [
+    setLocalMessages((prev) => [
       ...prev,
       {
         id: `local-${Date.now()}`,
@@ -120,24 +192,32 @@ function ThreadPage() {
     ]);
   };
 
-  // Sends the inline draft as a plain-text reply to the thread's last sender,
-  // without opening the compose popup.
+  // Mark the thread as read once we know it exists (single effect, respects suppressAutoRead).
+  useEffect(() => {
+    if (!threadId || !thread || thread.unreadCount === 0) return;
+    if (suppressAutoRead.current) return;
+    markReadMutation.mutate(
+      { threadId, read: true },
+      { onError: (e) => console.warn("markAsRead failed", e) },
+    );
+  }, [threadId, thread?.unreadCount]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Sends the inline draft as a plain-text reply without opening the compose popup.
   const handleQuickSend = async () => {
-    if (!thread || !draftText.trim() || sending) return;
+    if (!thread || !draftText.trim() || sendEmailMutation.isPending) return;
     const ctx = buildReplyContext(
       "reply",
       thread,
-      messages,
+      displayMessages,
       activeAccount?.email,
     );
     const text = draftText.trim();
     const html = plainTextToHtml(text);
-    setSending(true);
     setSendError(null);
     try {
-      await sendEmail({
-        to: ctx.initial.to,
-        subject: ctx.initial.subject,
+      await sendEmailMutation.mutateAsync({
+        to: ctx.initial.to ?? [],
+        subject: ctx.initial.subject ?? "",
         body: ctx.quote ? `${text}\n\n${ctx.quote.text}` : text,
         bodyHtml: ctx.quote ? html + ctx.quote.html : html,
         inReplyTo: ctx.threadContext.inReplyTo,
@@ -147,60 +227,11 @@ function ThreadPage() {
       setDraftText("");
       setToast("Message sent");
     } catch (e) {
-      setSendError(e?.message || "Failed to send reply");
+      setSendError((e as Error)?.message || "Failed to send reply");
     }
-    setSending(false);
   };
 
-  // Fetch the message body once per thread. `getMessages` is memoized in
-  // DataContext (deps: [apiClient]), so this effect only re-runs when the
-  // route changes.
-  useEffect(() => {
-    if (!threadId) return;
-    let cancelled = false;
-    let paintedFromCache = false;
-    setMessagesError(null);
-
-    // Cache-first: paint the cached body immediately (no spinner), then
-    // revalidate from the network in the background. On a cold thread we show
-    // the spinner until the network fetch lands.
-    getCachedMessages(threadId).then((cached) => {
-      if (cancelled || !cached) return;
-      paintedFromCache = true;
-      setMessages(cached);
-      setMessagesLoading(false);
-    });
-    setMessagesLoading(true);
-
-    getMessages(threadId)
-      .then((m) => {
-        if (!cancelled) setMessages(m);
-      })
-      .catch((e) => {
-        // A revalidation failure shouldn't blank out a body we already painted
-        // from cache; only surface the error when we have nothing to show.
-        if (!cancelled && !paintedFromCache) {
-          setMessagesError(e?.message || "Failed to load message");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setMessagesLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [threadId, getMessages, getCachedMessages]);
-
-  // Mark the thread as read once we know it exists. Best-effort — surface
-  // failures only in the console so a flag-update glitch doesn't break the read view.
-  useEffect(() => {
-    if (!threadId || !thread || thread.unreadCount === 0) return;
-    // The user just marked a message unread on purpose; leave it that way.
-    if (suppressAutoRead.current) return;
-    markAsRead(threadId).catch((e) => console.warn("markAsRead failed", e));
-  }, [threadId, thread, markAsRead]);
-
-  // Per-message actions from the bubble's kebab / right-click menu (issue #40).
+  // Per-message actions from the bubble's kebab / right-click menu.
   const handleMessageAction = async (
     action: string,
     message: ThreadMessage,
@@ -225,33 +256,30 @@ function ThreadPage() {
         case "unread":
           if (!srcId) return;
           suppressAutoRead.current = true;
-          await markAsUnread(srcId);
+          await markReadMutation.mutateAsync({ threadId: srcId, read: false });
           setToast("Marked as unread");
           break;
         case "archive": {
           if (!srcId) return;
-          await archiveThread(srcId);
-          const next = messages.filter((m) => m.sourceThreadId !== srcId);
-          setMessages(next);
+          await archiveThreadMutation.mutateAsync(srcId);
+          setArchivedIds((prev) => new Set(prev).add(srcId));
           setToast("Message archived");
-          if (next.length === 0 && deletedMessages.length === 0) {
+          const remaining = displayMessages.filter(
+            (m) => m.sourceThreadId !== srcId,
+          );
+          if (remaining.length === 0) {
             navigate("/", { replace: true });
           }
           break;
         }
         case "delete": {
-          // Server-side the message moves to Trash and both folders re-sync;
-          // the conversation (and its list row) stay visible with the message
-          // in an "In Trash" state. Mark the in-memory copy immediately for
-          // instant feedback, and keep a fallback copy in deletedMessages to
-          // bridge the moment between the folder syncs and the refetch.
           if (!srcId) return;
-          await deleteThread(srcId);
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === message.id ? { ...m, deleted: true } : m,
-            ),
-          );
+          await deleteThreadMutation.mutateAsync(srcId);
+          setRestoredIds((prev) => {
+            const next = new Set(prev);
+            next.delete(message.id);
+            return next;
+          });
           setDeletedMessages((prev) =>
             prev.some((m) => m.id === message.id)
               ? prev
@@ -261,16 +289,9 @@ function ThreadPage() {
           break;
         }
         case "restore": {
-          await restoreMessage(message.id);
-          // The restore re-syncs inbox and trash; the message rejoins the
-          // fetched conversation (under its new UID) via the normal refetch
-          // path. Unmark the in-memory copy for instant feedback.
+          await restoreMessageMutation.mutateAsync(message.id);
           setDeletedMessages((prev) => prev.filter((m) => m.id !== message.id));
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === message.id ? { ...m, deleted: false } : m,
-            ),
-          );
+          setRestoredIds((prev) => new Set(prev).add(message.id));
           setToast("Message restored to Inbox");
           break;
         }
@@ -282,15 +303,12 @@ function ThreadPage() {
           ) {
             return;
           }
-          await deleteMessagePermanently(message.id);
-          const remainingDeleted = deletedMessages.filter(
-            (m) => m.id !== message.id,
-          );
-          const remainingFetched = messages.filter((m) => m.id !== message.id);
-          setDeletedMessages(remainingDeleted);
-          setMessages(remainingFetched);
+          await deletePermanentMutation.mutateAsync(message.id);
+          setDeletedMessages((prev) => prev.filter((m) => m.id !== message.id));
+          setPurgedIds((prev) => new Set(prev).add(message.id));
           setToast("Message permanently deleted");
-          if (remainingFetched.length === 0 && remainingDeleted.length === 0) {
+          const remaining = displayMessages.filter((m) => m.id !== message.id);
+          if (remaining.length === 0) {
             startTransition(() => navigate("/", { replace: true }));
           }
           break;
@@ -300,21 +318,6 @@ function ThreadPage() {
       setActionError((e as Error)?.message || "Action failed");
     }
   };
-
-  // Fetched messages plus locally-held "In Trash" fallbacks, oldest-first.
-  // Fetched copies win: once a refetch returns the message from its new home
-  // (Trash source → deleted flag, or inbox again after a restore) that state
-  // is the truth; the local copy only bridges the sync gap.
-  const displayMessages = useMemo(() => {
-    const fetchedIds = new Set(messages.map((m) => m.id));
-    return [
-      ...messages,
-      ...deletedMessages.filter((m) => !fetchedIds.has(m.id)),
-    ].sort(
-      (a, b) =>
-        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
-    );
-  }, [messages, deletedMessages]);
 
   const isModalOpen = replyMode !== null;
   const isHotKeyEnabled = !isModalOpen && Boolean(thread);
@@ -406,13 +409,13 @@ function ThreadPage() {
           loading={messagesLoading}
           onDownloadAttachment={(sourceThreadId, attachmentId, filename) =>
             downloadAttachment(
-              sourceThreadId || threadId,
+              sourceThreadId || threadId || "",
               attachmentId,
               filename,
             )
           }
           onFetchAttachment={(sourceThreadId, attachmentId) =>
-            fetchAttachment(sourceThreadId || threadId, attachmentId)
+            fetchAttachment(sourceThreadId || threadId || "", attachmentId)
           }
           onMessageAction={handleMessageAction}
         />
@@ -422,7 +425,7 @@ function ThreadPage() {
         value={draftText}
         onChange={setDraftText}
         onSend={handleQuickSend}
-        sending={sending}
+        sending={sendEmailMutation.isPending}
         onCustomize={() => setReplyMode("reply")}
         onReplyAll={() => setReplyMode("replyAll")}
       />
@@ -436,9 +439,6 @@ function ThreadPage() {
               setReplyMode(null);
               setToast("Message sent");
               setDraftText("");
-              // Optimistically show the sent reply in the open conversation.
-              // The real copy lives in the Sent mailbox, so a refetch of this
-              // thread wouldn't surface it; append it locally instead.
               appendLocalMessage(sent.content || "", sent.contentHtml);
             }}
             initial={replyCtx.initial}

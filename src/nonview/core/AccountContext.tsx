@@ -10,6 +10,16 @@ import {
 } from "react";
 import { APIClient, APIError, defaultBaseURL } from "../api/client";
 import { clearAccount } from "../cache/db";
+import { mailKeys } from "../query/keys";
+import { queryClient } from "../query/queryClient";
+import {
+  clearAllClients,
+  clearClientForAccount,
+  getActiveAccountId,
+  getClientForAccount,
+  registerUnauthorizedHandler,
+  STORAGE_ACTIVE_ACCOUNT,
+} from "../query/sessionBridge";
 import { useAuth } from "./AuthContext";
 import {
   type AccountSession,
@@ -48,7 +58,11 @@ interface AccountContextValue {
   logoutAll: () => Promise<void>;
 }
 
-const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
+const UNAUTHED_CLIENT = new APIClient({
+  baseURL: defaultBaseURL(),
+  getToken: () => null,
+  onUnauthorized: () => {},
+});
 
 const AccountContext = createContext<AccountContextValue | null>(null);
 
@@ -84,27 +98,16 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
   );
   const isAuthenticated = activeSession !== null;
 
-  const activeSessionRef = useRef<AccountSession | null>(activeSession);
-  useEffect(() => {
-    activeSessionRef.current = activeSession;
-  }, [activeSession]);
-
+  // Shares the exact same sessionStorage-backed client used by loaders & queries.
+  // No refs needed, no stale tokens, 100% React Compiler safe.
   const apiClient = useMemo(
     () =>
-      new APIClient({
-        baseURL: defaultBaseURL(),
-        getToken: () => activeSessionRef.current?.token ?? null,
-        onUnauthorized: () => {
-          const s = activeSessionRef.current;
-          if (!s) return;
-          removeSession(s.accountId);
-          setSessions((prev) =>
-            prev.filter((x) => x.accountId !== s.accountId),
-          );
-        },
-      }),
-    [],
+      activeAccountId ? getClientForAccount(activeAccountId) : UNAUTHED_CLIENT,
+    [activeAccountId],
   );
+
+  // Track in-flight signOuts so a 401 from /logout doesn't re-enter signOut.
+  const signingOutRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const loadedAccounts = getAccounts();
@@ -112,19 +115,7 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
     setAccounts(loadedAccounts);
     setSessions(loadedSessions);
 
-    const urlAccountId = new URLSearchParams(window.location.search).get(
-      "account",
-    );
-    const hasValidUrlAccount =
-      !!urlAccountId && loadedAccounts.some((a) => a.id === urlAccountId);
-
-    let id = hasValidUrlAccount
-      ? urlAccountId
-      : sessionStorage.getItem(STORAGE_ACTIVE_ACCOUNT);
-    if (!id && loadedAccounts.length === 1) {
-      id = loadedAccounts[0].id;
-    }
-    if (id) sessionStorage.setItem(STORAGE_ACTIVE_ACCOUNT, id);
+    const id = getActiveAccountId();
     setActiveAccountId(id);
     setLoading(false);
   }, []);
@@ -163,8 +154,11 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
         token: resp.token,
         expiresAt: resp.expires_at,
       });
+      // Write sessionStorage synchronously BEFORE navigating to "/"
+      sessionStorage.setItem(STORAGE_ACTIVE_ACCOUNT, id);
       setAccounts(getAccounts());
       setSessions(getSessions());
+      setActiveAccountId(id);
       return account;
     },
     [authContext],
@@ -186,10 +180,12 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
         token: resp.token,
         expiresAt: resp.expires_at,
       });
+      // Write sessionStorage synchronously BEFORE navigating to "/"
+      sessionStorage.setItem(STORAGE_ACTIVE_ACCOUNT, id);
       setSessions(getSessions());
-      if (!activeAccountId) switchAccount(id);
+      setActiveAccountId(id);
     },
-    [authContext, activeAccountId, switchAccount],
+    [authContext],
   );
 
   const updateAccount = useCallback(
@@ -203,15 +199,33 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
 
   const signOut = useCallback(
     async (id: string): Promise<void> => {
-      const session = getSession(id);
-      if (session) {
-        await authContext.logout(session);
+      if (signingOutRef.current.has(id)) return;
+      signingOutRef.current.add(id);
+      try {
+        const session = getSession(id);
+        await queryClient.cancelQueries({ queryKey: mailKeys.account(id) });
+        if (session) {
+          await authContext.logout(session).catch(() => {});
+        }
+        removeSession(id);
+        setSessions(getSessions());
+        queryClient.removeQueries({ queryKey: mailKeys.account(id) });
+        clearClientForAccount(id);
+        await clearAccount(id);
+      } catch (err) {
+        signingOutRef.current.delete(id);
+        throw err;
       }
-      removeSession(id);
-      setSessions(getSessions());
+      signingOutRef.current.delete(id);
     },
     [authContext],
   );
+
+  useEffect(() => {
+    registerUnauthorizedHandler((id) => {
+      void signOut(id);
+    });
+  }, [signOut]);
 
   const removeAccount = useCallback(
     async (id: string): Promise<void> => {
@@ -219,11 +233,11 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
       if (!account) return;
 
       const session = getSession(id);
+      await queryClient.cancelQueries({ queryKey: mailKeys.account(id) });
       if (session) {
-        await authContext.logout(session);
+        await authContext.logout(session).catch(() => {});
       }
       removeSession(id);
-      await clearAccount(account.id);
       removeAccountFromStorage(id);
 
       const remaining = getAccounts();
@@ -238,17 +252,26 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
           setActiveAccountId(null);
         }
       }
+
+      queryClient.removeQueries({ queryKey: mailKeys.account(id) });
+      clearClientForAccount(id);
+      await clearAccount(id);
     },
     [authContext, activeAccountId, switchAccount],
   );
 
   const logoutAll = useCallback(async (): Promise<void> => {
     const allSessions = getSessions();
+    await queryClient.cancelQueries();
     await Promise.allSettled(allSessions.map((s) => authContext.logout(s)));
-    allSessions.map((s) => removeSession(s.accountId));
+    allSessions.forEach((s) => {
+      removeSession(s.accountId);
+    });
     setSessions(getSessions());
     sessionStorage.removeItem(STORAGE_ACTIVE_ACCOUNT);
     setActiveAccountId(null);
+    queryClient.clear();
+    clearAllClients();
   }, [authContext]);
 
   const value: AccountContextValue = {
