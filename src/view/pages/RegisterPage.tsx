@@ -19,10 +19,11 @@ function RegisterPage() {
         email: data.email ?? data.emailAddress,
       });
       navigate("/");
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       throw error;
     }
-    setLoading(false);
   };
 
   return (
