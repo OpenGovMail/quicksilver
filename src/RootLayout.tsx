@@ -10,7 +10,6 @@ import {
 } from "react-router";
 import { AccountProvider } from "./nonview/core/AccountContext";
 import { AuthProvider } from "./nonview/core/AuthContext";
-import { DataProvider } from "./nonview/core/DataContext";
 import { ComposeProvider } from "./view/moles/ComposeProvider";
 import ProtectedRoute from "./view/moles/ProtectedRoute";
 import { useMailSync } from "./nonview/query/useMailSync";

@@ -23,6 +23,22 @@ function settleIfLast(
   }
 }
 
+async function resolveTrashTarget(
+  client: ReturnType<typeof getClientForAccount>,
+  messageIdOrSourceId: string,
+  trashMailbox?: string,
+): Promise<{ mailbox: string; uid: number }> {
+  const parsed = parseThreadID(messageIdOrSourceId);
+  if (parsed) return parsed;
+  if (!trashMailbox) throw new Error("Trash mailbox not found");
+  const { uid } = await messagesAPI.find(
+    client,
+    trashMailbox,
+    messageIdOrSourceId,
+  );
+  return { mailbox: trashMailbox, uid };
+}
+
 export function useMarkThreadRead(accountId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -144,43 +160,53 @@ export function useArchiveThread(accountId: string, archiveMailbox?: string) {
   });
 }
 
-export function useDeleteMessagePermanently(accountId: string) {
+export function useDeleteMessagePermanently(
+  accountId: string,
+  trashMailbox?: string,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: mutationKeys.threadAction(accountId),
-    mutationFn: async (sourceThreadId: string) => {
-      const parsed = parseThreadID(sourceThreadId);
-      if (!parsed) throw new Error(`Invalid thread ID: ${sourceThreadId}`);
+    mutationFn: async (messageIdOrSourceId: string) => {
       const client = getClientForAccount(accountId);
-      return messagesAPI.removePermanent(client, parsed.mailbox, parsed.uid);
+      const { mailbox, uid } = await resolveTrashTarget(
+        client,
+        messageIdOrSourceId,
+        trashMailbox,
+      );
+      return messagesAPI.removePermanent(client, mailbox, uid);
     },
-    onMutate: async (sourceThreadId) => {
+    onMutate: async (messageIdOrSourceId) => {
       await queryClient.cancelQueries({
         queryKey: mailKeys.folders(accountId),
       });
-      queryClient.removeQueries({
-        queryKey: mailKeys.message(accountId, sourceThreadId),
-      });
-      void removeThread(accountId, sourceThreadId);
+      if (parseThreadID(messageIdOrSourceId)) {
+        queryClient.removeQueries({
+          queryKey: mailKeys.message(accountId, messageIdOrSourceId),
+        });
+        void removeThread(accountId, messageIdOrSourceId);
+      }
     },
     onSettled: () => settleIfLast(queryClient, accountId),
   });
 }
 
-export function useRestoreMessage(accountId: string, inboxMailbox = "INBOX") {
+export function useRestoreMessage(
+  accountId: string,
+  trashMailbox?: string,
+  inboxMailbox = "INBOX",
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: mutationKeys.threadAction(accountId),
-    mutationFn: async (sourceThreadId: string) => {
-      const parsed = parseThreadID(sourceThreadId);
-      if (!parsed) throw new Error(`Invalid thread ID: ${sourceThreadId}`);
+    mutationFn: async (messageIdOrSourceId: string) => {
       const client = getClientForAccount(accountId);
-      return messagesAPI.remove(
+      const { mailbox, uid } = await resolveTrashTarget(
         client,
-        parsed.mailbox,
-        parsed.uid,
-        inboxMailbox,
+        messageIdOrSourceId,
+        trashMailbox,
       );
+      return messagesAPI.remove(client, mailbox, uid, inboxMailbox);
     },
     onSettled: () => settleIfLast(queryClient, accountId),
   });

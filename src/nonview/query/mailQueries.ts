@@ -143,7 +143,8 @@ export const folderPageQueryOptions = (
     },
     // Keep Infinity (NOT 'static') so SSE invalidations & manual refresh still trigger delta sync
     staleTime: Infinity,
-    refetchOnWindowFocus: () => !sseConnected,
+    refetchOnWindowFocus: () => (!sseConnected ? "always" : false),
+    refetchOnReconnect: () => (!sseConnected ? "always" : false),
     placeholderData: (prev) => prev,
   });
 

@@ -258,7 +258,6 @@ graph LR;
     view/pages/ThreadPage.tsx --> ../moles/ThreadView;
     RootLayout.tsx --> ./nonview/core/AccountContext;
     RootLayout.tsx --> ./nonview/core/AuthContext;
-    RootLayout.tsx --> ./nonview/core/DataContext;
     RootLayout.tsx --> ./view/moles/ComposeProvider;
     RootLayout.tsx --> ./view/moles/ProtectedRoute;
     RootLayout.tsx --> ./nonview/query/useMailSync;
@@ -3590,7 +3589,8 @@ export const folderPageQueryOptions = (
       '/* "Executes logic for function folderPageQueryOptions" */';
     },
     staleTime: Infinity,
-    refetchOnWindowFocus: () => !sseConnected,
+    refetchOnWindowFocus: () => (!sseConnected ? "always" : false),
+    refetchOnReconnect: () => (!sseConnected ? "always" : false),
     placeholderData: (prev) => prev,
   });
 export const messageBodyQueryOptions = (
@@ -3726,6 +3726,16 @@ function settleIfLast(
 ) {
   '/* "Executes logic for function settleIfLast" */';
 }
+async function resolveTrashTarget(
+  client: ReturnType<typeof getClientForAccount>,
+  messageIdOrSourceId: string,
+  trashMailbox?: string,
+): Promise<{
+  mailbox: string;
+  uid: number;
+}> {
+  '/* "Executes logic for function resolveTrashTarget" */';
+}
 export function useMarkThreadRead(accountId: string) {
   '/* "Executes logic for function useMarkThreadRead" */';
 }
@@ -3735,10 +3745,17 @@ export function useDeleteThread(accountId: string, trashMailbox?: string) {
 export function useArchiveThread(accountId: string, archiveMailbox?: string) {
   '/* "Executes logic for function useArchiveThread" */';
 }
-export function useDeleteMessagePermanently(accountId: string) {
+export function useDeleteMessagePermanently(
+  accountId: string,
+  trashMailbox?: string,
+) {
   '/* "Executes logic for function useDeleteMessagePermanently" */';
 }
-export function useRestoreMessage(accountId: string, inboxMailbox = "INBOX") {
+export function useRestoreMessage(
+  accountId: string,
+  trashMailbox?: string,
+  inboxMailbox = "INBOX",
+) {
   '/* "Executes logic for function useRestoreMessage" */';
 }
 export function useSendEmail(accountId: string) {
@@ -3884,9 +3901,14 @@ export function groupThreadsBySubject(sourceThreads: Thread[]): Thread[] {
 ### File: `nonview/query/useThreadMessages.ts`
 
 ```typescript
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { type ThreadMessage, byTimestampAsc } from "./mailHelpers";
 import { messageBodyQueryOptions } from "./mailQueries";
+function combineThreadMessages(
+  results: UseQueryResult<ThreadMessage, Error>[],
+) {
+  '/* "Executes logic for function combineThreadMessages" */';
+}
 export function useThreadMessages(
   accountId: string | null,
   sourceThreadIds: string[],
@@ -7699,7 +7721,6 @@ import { startTransition } from "react";
 import { isRouteErrorResponse, Outlet, useNavigate, useNavigation, useRouteError } from "react-router";
 import { AccountProvider } from "./nonview/core/AccountContext";
 import { AuthProvider } from "./nonview/core/AuthContext";
-import { DataProvider } from "./nonview/core/DataContext";
 import { ComposeProvider } from "./view/moles/ComposeProvider";
 import ProtectedRoute from "./view/moles/ProtectedRoute";
 import { useMailSync } from "./nonview/query/useMailSync";
