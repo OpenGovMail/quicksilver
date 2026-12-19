@@ -14,7 +14,10 @@ function RegisterPage() {
   const handleSubmit = async (data: RegistrationFormData) => {
     setLoading(true);
     try {
-      await addAccount(data);
+      await addAccount({
+        ...data,
+        email: data.email ?? data.emailAddress,
+      });
       navigate("/");
     } catch (error) {
       throw error;
