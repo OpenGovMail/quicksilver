@@ -34,7 +34,7 @@ const ThreadListSkeletonRow: React.FC = () => (
   </Box>
 );
 
-const ThreadListSkeleton: React.FC<{ rows?: number }> = ({ rows = 8 }) => (
+const ThreadListSkeleton: React.FC<{ rows?: number }> = ({ rows = 21 }) => (
   <Box aria-busy="true" aria-label="Loading messages">
     {Array.from({ length: rows }).map((_, i) => (
       <ThreadListSkeletonRow key={i} />
