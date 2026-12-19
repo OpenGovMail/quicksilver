@@ -34,6 +34,15 @@ export interface FolderPageData {
   nextBefore?: number;
 }
 
+function getLowestUid(threads: Thread[]): number | undefined {
+  if (threads.length === 0) return undefined;
+  let min = threads[0].uid;
+  for (let i = 1; i < threads.length; i++) {
+    if (threads[i].uid < min) min = threads[i].uid;
+  }
+  return min;
+}
+
 let sseConnected = false;
 const sseListeners = new Set<() => void>();
 
@@ -43,6 +52,7 @@ export const subscribeSSEConnected = (listener: () => void) => {
   sseListeners.add(listener);
   return () => sseListeners.delete(listener);
 };
+
 export const setSSEConnected = (connected: boolean) => {
   if (sseConnected === connected) return;
   sseConnected = connected;
@@ -105,10 +115,13 @@ export const folderPageQueryOptions = (
               writeThreads(accountId, role, merged),
               writeUidValidity(accountId, role, delta.uidvalidity),
             ]);
+            const nextBefore =
+              delta.total > merged.length ? getLowestUid(merged) : undefined;
             return {
               threads: merged,
               total: delta.total,
               uidvalidity: delta.uidvalidity,
+              nextBefore,
             };
           }
         }
@@ -134,18 +147,29 @@ export const folderPageQueryOptions = (
         ]);
       }
 
+      const total = res.total ?? (page + 1) * threads.length;
+      const nextBefore =
+        res.next_before ??
+        (total > (page + 1) * PAGE_SIZE || threads.length >= PAGE_SIZE
+          ? getLowestUid(threads)
+          : undefined);
+
       return {
         threads,
-        total: res.total ?? threads.length,
+        total,
         uidvalidity: res.uidvalidity ?? 0,
-        nextBefore: res.next_before,
+        nextBefore,
       };
     },
-    // Keep Infinity (NOT 'static') so SSE invalidations & manual refresh still trigger delta sync
+    // Keep Infinity (NOT "static") so SSE invalidations & manual refresh still trigger delta sync
     staleTime: Infinity,
     refetchOnWindowFocus: () => (!sseConnected ? "always" : false),
     refetchOnReconnect: () => (!sseConnected ? "always" : false),
-    placeholderData: (prev) => prev,
+    // Keep previous page ONLY within the same account & folder (prevents cross-account flash!)
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[1] === accountId && prevQuery?.queryKey[3] === role
+        ? prev
+        : undefined,
   });
 
 export const messageBodyQueryOptions = (
@@ -155,7 +179,6 @@ export const messageBodyQueryOptions = (
   queryOptions({
     queryKey: mailKeys.message(accountId, sourceThreadId),
     queryFn: async ({ signal }): Promise<ThreadMessage> => {
-      // L2 hit (Dexie) -> instant return without hitting IMAP
       const cached = await readBody(accountId, sourceThreadId);
       if (cached) return cached;
 

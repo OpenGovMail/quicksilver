@@ -94,6 +94,8 @@ function MailPage() {
     prevPage,
     refresh,
     getThread,
+    hasMore,
+    prefetchNextPage,
   } = useMailboxData();
   const prefetchThread = usePrefetchThread();
   const { openCompose } = useCompose();
@@ -242,6 +244,8 @@ function MailPage() {
       onPrev={() => prevPage("inbox")}
       onRefresh={refresh}
       live={realtimeConnected}
+      hasMore={hasMore}
+      onPrefetchNext={prefetchNextPage}
       onPrefetch={(threadId) => prefetchThread(threadId, getThread(threadId))}
     />
   );

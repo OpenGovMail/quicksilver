@@ -133,9 +133,9 @@ graph LR;
     nonview/cache/db.ts --> ../query/mailHelpers;
     nonview/core/AccountContext.tsx --> ../api/client;
     nonview/core/AccountContext.tsx --> ../cache/db;
-    nonview/core/AccountContext.tsx --> ./AuthContext;
-    nonview/core/AccountContext.tsx --> ../query/queryClient;
     nonview/core/AccountContext.tsx --> ../query/keys;
+    nonview/core/AccountContext.tsx --> ../query/queryClient;
+    nonview/core/AccountContext.tsx --> ./AuthContext;
     nonview/core/AuthContext.tsx --> ../api/client;
     nonview/core/AuthContext.tsx --> ../api/endpoints;
     nonview/core/AuthContext.tsx --> ../api/types;
@@ -220,6 +220,7 @@ graph LR;
     view/moles/TemplateGallery.tsx --> ../../nonview/email/templates;
     view/moles/TemplatePreview.tsx --> ../../nonview/email/renderTemplate;
     view/moles/TemplatePreview.tsx --> ../../nonview/email/templates;
+    view/moles/ThreadList.tsx --> ../../nonview/query/mailHelpers;
     view/moles/ThreadList.tsx --> ../atoms/EmptyState;
     view/moles/ThreadList.tsx --> ../atoms/ThreadListSkeleton;
     view/moles/ThreadList.tsx --> ./ThreadListItem;
@@ -295,7 +296,7 @@ graph LR;
   - Manages state `sessions` via setter `setSessions`.
   - Manages state `activeAccountId` via setter `setActiveAccountId`.
   - Manages state `loading` via setter `setLoading`.
-- **Hooks**: Uses `useAuth, useState, useMemo, useRef, useEffect, useCallback` (Total Side-Effects: 3).
+- **Hooks**: Uses `useAuth, useState, useMemo, useRef, useEffect, useCallback` (Total Side-Effects: 2).
 - **Rendered JSX Tree**: `<Provider>`
 
 ### React Component Breakdown: `<AuthProvider>` 
@@ -851,8 +852,10 @@ graph LR;
   - `page` (type: `any`) [optional]
   - `total` (type: `any`) [optional]
   - `pageSize` (type: `any`) [optional]
+  - `hasMore` (type: `any`) [optional]
   - `onNext` (type: `any`) [optional]
   - `onPrev` (type: `any`) [optional]
+  - `onPrefetchNext` (type: `any`) [optional]
   - `pageLoading` (type: `any`) [optional]
   - `onRefresh` (type: `any`) [optional]
   - `live` (type: `any`) [optional]
@@ -1550,11 +1553,11 @@ import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { APIClient, APIError, defaultBaseURL } from "../api/client";
 import { clearAccount } from "../cache/db";
+import { mailKeys } from "../query/keys";
+import { queryClient } from "../query/queryClient";
+import { clearAllClients, clearClientForAccount, getActiveAccountId, getClientForAccount, registerUnauthorizedHandler, STORAGE_ACTIVE_ACCOUNT } from "../query/sessionBridge";
 import { useAuth } from "./AuthContext";
 import { type AccountSession, getAccount, getAccounts, getSession, getSessions, type LinkedAccount, type RegistrationData, removeAccountFromStorage, removeSession, saveAccount, saveSession, toLoginRequest, updateAccount as updateAccountStorage } from "./accountStorage";
-import { clearClientForAccount, registerUnauthorizedHandler, clearAllClients } from "../query/sessionBridge";
-import { queryClient } from "../query/queryClient";
-import { mailKeys } from "../query/keys";
 interface AccountContextValue {
     accounts: LinkedAccount[];
     sessions: AccountSession[];
@@ -1571,7 +1574,13 @@ interface AccountContextValue {
     removeAccount: (id: string) => Promise<void>;
     logoutAll: () => Promise<void>;
 }
-const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
+const UNAUTHED_CLIENT = new APIClient({
+    baseURL: defaultBaseURL(),
+    getToken: ()=>null,
+    onUnauthorized: ()=>{
+        '/* "Executes logic for function UNAUTHED_CLIENT" */';
+    }
+});
 const AccountContext = createContext<AccountContextValue | null>(null);
 export const useAccount = (): AccountContextValue =>{
     '/* "Executes logic for function useAccount" */';
@@ -1582,15 +1591,12 @@ interface AccountProviderProps {
 export const AccountProvider: React.FC<AccountProviderProps> = ({ children })=>{
     useEffect(()=>{
         '/* "Executes logic for function AccountProvider" */';
+    }, []);
+    useEffect(()=>{
+        '/* "Executes logic for function AccountProvider" */';
     }, [
-        activeSession
+        signOut
     ]);
-    useEffect(()=>{
-        '/* "Executes logic for function AccountProvider" */';
-    }, []);
-    useEffect(()=>{
-        '/* "Executes logic for function AccountProvider" */';
-    }, []);
     return (<AccountContext.Provider value={value}>{children}</AccountContext.Provider>);
     '/* "Executes logic for function AccountProvider" */';
 };
@@ -3559,6 +3565,9 @@ export interface FolderPageData {
   uidvalidity: number;
   nextBefore?: number;
 }
+function getLowestUid(threads: Thread[]): number | undefined {
+  '/* "Executes logic for function getLowestUid" */';
+}
 let sseConnected = false;
 const sseListeners = new Set<() => void>();
 export const getSSEConnected = () => sseConnected;
@@ -3592,7 +3601,10 @@ export const folderPageQueryOptions = (
     staleTime: Infinity,
     refetchOnWindowFocus: () => (!sseConnected ? "always" : false),
     refetchOnReconnect: () => (!sseConnected ? "always" : false),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, prevQuery) =>
+      prevQuery?.queryKey[1] === accountId && prevQuery?.queryKey[3] === role
+        ? prev
+        : undefined,
   });
 export const messageBodyQueryOptions = (
   accountId: string,
@@ -3642,9 +3654,9 @@ import {
   messageBodyQueryOptions,
 } from "./mailQueries";
 import { queryClient } from "./queryClient";
-import { getActiveAccountId, getAuthenticatedAccountId } from "./sessionBridge";
+import { getAuthenticatedAccountId } from "./sessionBridge";
 export async function mailLoader() {
-  '/* "Hydrate page 0 from Dexie immediately so inbox paints with zero spinner" */';
+  '/* "Hydrate page 0 from Dexie immediately so inbox paints with zero spinner." */';
 }
 export async function threadLoader({ params }: LoaderFunctionArgs) {
   '/* "Executes logic for function threadLoader" */';
@@ -3655,8 +3667,8 @@ export async function threadLoader({ params }: LoaderFunctionArgs) {
 
 ```typescript
 import { APIClient, defaultBaseURL } from "../api/client";
-import { getSession } from "../core/accountStorage";
-const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
+import { getAccounts, getSession } from "../core/accountStorage";
+export const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
 const clients = new Map<string, APIClient>();
 let onUnauthorizedHandler: (accountId: string) => void = () => {
   '/* "Executes logic for function onUnauthorizedHandler" */';
@@ -3664,14 +3676,14 @@ let onUnauthorizedHandler: (accountId: string) => void = () => {
 export function registerUnauthorizedHandler(fn: (accountId: string) => void) {
   '/* "Executes logic for function registerUnauthorizedHandler" */';
 }
+export function getActiveAccountId(): string | null {
+  '/* "Executes logic for function getActiveAccountId" */';
+}
 export function hasValidSession(accountId: string | null): accountId is string {
   '/* "Executes logic for function hasValidSession" */';
 }
 export function getAuthenticatedAccountId(): string | null {
   '/* "Executes logic for function getAuthenticatedAccountId" */';
-}
-export function getActiveAccountId(): string | null {
-  '/* "Executes logic for function getActiveAccountId" */';
 }
 export function getClientForAccount(accountId: string): APIClient {
   '/* "Executes logic for function getClientForAccount" */';
@@ -3942,8 +3954,8 @@ export function usePrefetchThread() {
 ### File: `nonview/query/useMailData.ts`
 
 ```typescript
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { noop, useQuery, useQueryClient } from "@tanstack/react-query";
+import { startTransition, useCallback, useMemo, useState } from "react";
 import { useAccount } from "../core/AccountContext";
 import { type FolderRole, mailKeys } from "./keys";
 import {
@@ -3951,6 +3963,7 @@ import {
   type Participant,
   type Thread,
   groupThreadsBySubject,
+  normalizeSubject,
   resolveRoles,
 } from "./mailHelpers";
 import {
@@ -3959,7 +3972,7 @@ import {
   mailboxesQueryOptions,
 } from "./mailQueries";
 export function useMailboxData() {
-  '/* "Executes logic for function useMailboxData" */';
+  '/* "Pager state scoped to accountId so switching accounts resets to page 0 without an effect." */';
 }
 ```
 
@@ -6839,11 +6852,29 @@ import { Box, CircularProgress, IconButton, Typography } from "@mui/material";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import type { Thread } from "../../nonview/query/mailHelpers";
 import EmptyState from "../atoms/EmptyState";
 import ThreadListSkeleton from "../atoms/ThreadListSkeleton";
 import ThreadListItem from "./ThreadListItem";
 const ESTIMATED_ROW_HEIGHT = 92;
-const ThreadList = ({ threads, loading = false, emptyMessage = "No emails found", selectedThreadId = null, page = 0, total = 0, pageSize = 50, onNext = undefined, onPrev = undefined, pageLoading = false, onRefresh = undefined, live = undefined, onPrefetch = undefined })=>{
+interface ThreadListProps {
+    threads: Thread[];
+    loading?: boolean;
+    emptyMessage?: string;
+    selectedThreadId?: string | null;
+    page?: number;
+    total?: number;
+    pageSize?: number;
+    hasMore?: boolean;
+    onNext?: () => void;
+    onPrev?: () => void;
+    onPrefetchNext?: () => void;
+    pageLoading?: boolean;
+    onRefresh?: () => void | Promise<void>;
+    live?: boolean;
+    onPrefetch?: (threadId: string) => void;
+}
+const ThreadList = ({ threads, loading = false, emptyMessage = "No emails found", selectedThreadId = null, page = 0, total = 0, pageSize = 50, hasMore = undefined, onNext = undefined, onPrev = undefined, onPrefetchNext = undefined, pageLoading = false, onRefresh = undefined, live = undefined, onPrefetch = undefined }: ThreadListProps)=>{
     const handleRefresh = async ()=>{
         '/* "Executes logic for function handleRefresh" */';
     };
@@ -6858,7 +6889,7 @@ const ThreadList = ({ threads, loading = false, emptyMessage = "No emails found"
     }, [
         page
     ]);
-    const handleThreadClick = (threadId)=>{
+    const handleThreadClick = (threadId: string)=>{
         '/* "Executes logic for function handleThreadClick" */';
     };
     return (<Box sx={{
@@ -6916,13 +6947,12 @@ const ThreadList = ({ threads, loading = false, emptyMessage = "No emails found"
               <IconButton size="small" aria-label="Newer messages" disabled={!canPrev} onClick={()=>onPrev?.()}>
                 <ChevronLeftIcon/>
               </IconButton>
-              <IconButton size="small" aria-label="Older messages" disabled={!canNext} onClick={()=>onNext?.()}>
+              <IconButton size="small" aria-label="Older messages" disabled={!canNext} onMouseEnter={()=>canNext && onPrefetchNext?.()} onFocus={()=>canNext && onPrefetchNext?.()} onClick={()=>onNext?.()}>
                 <ChevronRightIcon/>
               </IconButton>
             </>)}
         </Box>)}
 
-      {}
       <Box ref={parentRef} sx={{
         flex: 1,
         overflowY: "auto"

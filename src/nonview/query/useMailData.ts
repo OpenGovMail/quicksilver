@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { noop, useQuery, useQueryClient } from "@tanstack/react-query";
+import { startTransition, useCallback, useMemo, useState } from "react";
 import { useAccount } from "../core/AccountContext";
 import { type FolderRole, mailKeys } from "./keys";
 import {
@@ -7,6 +7,7 @@ import {
   type Participant,
   type Thread,
   groupThreadsBySubject,
+  normalizeSubject,
   resolveRoles,
 } from "./mailHelpers";
 import {
@@ -20,10 +21,18 @@ export function useMailboxData() {
   const accountId = activeAccount?.id ?? "";
   const queryClient = useQueryClient();
 
-  const [pages, setPages] = useState<Partial<Record<FolderRole, number>>>({});
-  const [cursors, setCursors] = useState<
-    Partial<Record<FolderRole, (number | undefined)[]>>
-  >({});
+  // Pager state scoped to accountId so switching accounts resets to page 0 without an effect.
+  const [pager, setPager] = useState<{
+    accountId: string;
+    page: number;
+    cursors: (number | undefined)[];
+  }>({ accountId: "", page: 0, cursors: [undefined] });
+
+  const inboxPage = pager.accountId === accountId ? pager.page : 0;
+  const inboxCursors =
+    pager.accountId === accountId ? pager.cursors : [undefined];
+  const inboxBefore = inboxCursors[inboxPage];
+
   const canFetch = isAuthenticated && Boolean(accountId);
   const mbQuery = useQuery({
     ...mailboxesQueryOptions(accountId),
@@ -31,9 +40,6 @@ export function useMailboxData() {
   });
 
   const roles = useMemo(() => resolveRoles(mbQuery.data ?? []), [mbQuery.data]);
-
-  const inboxPage = pages.inbox ?? 0;
-  const inboxBefore = cursors.inbox?.[inboxPage];
 
   const inboxQuery = useQuery({
     ...folderPageQueryOptions(
@@ -62,13 +68,37 @@ export function useMailboxData() {
   });
 
   const emailThreads = useMemo(() => {
-    const combined: Thread[] = [
-      ...(inboxQuery.data?.threads ?? []),
-      ...(sentQuery.data?.threads ?? []),
-      ...(trashQuery.data?.threads ?? []).map((t) => ({ ...t, inTrash: true })),
-    ];
-    return groupThreadsBySubject(combined);
-  }, [inboxQuery.data, sentQuery.data, trashQuery.data]);
+    const inboxThreads = inboxQuery.data?.threads ?? [];
+    const sentThreads = sentQuery.data?.threads ?? [];
+    const trashThreads = (trashQuery.data?.threads ?? []).map((t) => ({
+      ...t,
+      inTrash: true,
+    }));
+
+    // On page 0 show the full unified conversation view.
+    // On page > 0 only merge Sent/Trash replies that match a subject on this page
+    // so today's emails don't pollute older pages.
+    if (inboxPage === 0) {
+      return groupThreadsBySubject([
+        ...inboxThreads,
+        ...sentThreads,
+        ...trashThreads,
+      ]);
+    }
+
+    const pageSubjects = new Set(
+      inboxThreads.map((t) => normalizeSubject(t.subject)),
+    );
+    return groupThreadsBySubject([
+      ...inboxThreads,
+      ...sentThreads.filter((t) =>
+        pageSubjects.has(normalizeSubject(t.subject)),
+      ),
+      ...trashThreads.filter((t) =>
+        pageSubjects.has(normalizeSubject(t.subject)),
+      ),
+    ]);
+  }, [inboxQuery.data, sentQuery.data, trashQuery.data, inboxPage]);
 
   const contacts = useMemo<Participant[]>(() => {
     const map = new Map<string, Participant>();
@@ -100,28 +130,62 @@ export function useMailboxData() {
     });
   }, [queryClient, accountId]);
 
+  // Derive cursor from server `nextBefore` OR oldest UID on the current page.
+  const nextBefore = useMemo(() => {
+    const data = inboxQuery.data;
+    if (!data) return undefined;
+    if (data.nextBefore) return data.nextBefore;
+    if (data.threads.length === 0) return undefined;
+    if (data.total > (inboxPage + 1) * PAGE_SIZE) {
+      return Math.min(...data.threads.map((t) => t.uid));
+    }
+    return undefined;
+  }, [inboxQuery.data, inboxPage]);
+
+  const prefetchNextPage = useCallback(() => {
+    if (!accountId || !roles.inbox || !nextBefore) return;
+    void queryClient
+      .query(
+        folderPageQueryOptions(
+          accountId,
+          "inbox",
+          roles.inbox,
+          inboxPage + 1,
+          nextBefore,
+        ),
+      )
+      .catch(noop);
+  }, [queryClient, accountId, roles.inbox, inboxPage, nextBefore]);
+
   const nextPage = useCallback(
     (role: FolderRole) => {
-      if (role !== "inbox") return;
-      const nextBefore = inboxQuery.data?.nextBefore;
-      if (!nextBefore) return;
-      const next = inboxPage + 1;
-      setCursors((prev) => {
-        const list = [...(prev.inbox ?? [undefined])];
-        list[next] = nextBefore;
-        return { ...prev, inbox: list };
+      if (role !== "inbox" || !nextBefore) return;
+      startTransition(() => {
+        setPager((prev) => {
+          const baseCursors =
+            prev.accountId === accountId ? prev.cursors : [undefined];
+          const basePage = prev.accountId === accountId ? prev.page : 0;
+          const next = basePage + 1;
+          const list = [...baseCursors];
+          list[next] = nextBefore;
+          return { accountId, page: next, cursors: list };
+        });
       });
-      setPages((prev) => ({ ...prev, inbox: next }));
     },
-    [inboxPage, inboxQuery.data?.nextBefore],
+    [accountId, nextBefore],
   );
 
   const prevPage = useCallback(
     (role: FolderRole) => {
       if (role !== "inbox" || inboxPage <= 0) return;
-      setPages((prev) => ({ ...prev, inbox: inboxPage - 1 }));
+      startTransition(() => {
+        setPager((prev) => {
+          if (prev.accountId !== accountId || prev.page <= 0) return prev;
+          return { ...prev, page: prev.page - 1 };
+        });
+      });
     },
-    [inboxPage],
+    [accountId, inboxPage],
   );
 
   const fetchAttachment = useCallback(
@@ -166,10 +230,12 @@ export function useMailboxData() {
     pageLoading: inboxQuery.isPlaceholderData && inboxQuery.isFetching,
     error: (inboxQuery.error as Error | null)?.message ?? null,
     page: inboxPage,
-    total: inboxQuery.data?.total ?? emailThreads.length,
+    total: inboxQuery.data?.total ?? 0,
     pageSize: PAGE_SIZE,
+    hasMore: Boolean(nextBefore),
     nextPage,
     prevPage,
+    prefetchNextPage,
     refresh,
     getThread,
     fetchAttachment,

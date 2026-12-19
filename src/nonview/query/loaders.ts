@@ -10,13 +10,13 @@ import {
   messageBodyQueryOptions,
 } from "./mailQueries";
 import { queryClient } from "./queryClient";
-import {  getAuthenticatedAccountId } from "./sessionBridge";
+import { getAuthenticatedAccountId } from "./sessionBridge";
 
 export async function mailLoader() {
   const accountId = getAuthenticatedAccountId();
   if (!accountId) return replace("/login");
 
-  // Hydrate page 0 from Dexie immediately so inbox paints with zero spinner
+  // Hydrate page 0 from Dexie immediately so inbox paints with zero spinner.
   await Promise.all(
     ACTIVE_ROLES.map(async (role) => {
       const key = mailKeys.folderPage(accountId, role, 0);
@@ -36,8 +36,9 @@ export async function mailLoader() {
     }),
   );
 
-  // Fetch mailboxes (returns cached data if present via staleTime: 'static')
-  // then trigger non-blocking delta syncs for active folders.
+  // Fetch mailboxes (returns cached data if present via staleTime: "static")
+  // then force ONE delta sync per active folder (staleTime: 0 overrides Infinity
+  // for this call only so real `total` and `nextBefore` always sync on boot).
   void queryClient
     .query({
       ...mailboxesQueryOptions(accountId),
@@ -49,7 +50,10 @@ export async function mailLoader() {
         const mailboxName = roles[role];
         if (!mailboxName) continue;
         void queryClient
-          .query(folderPageQueryOptions(accountId, role, mailboxName, 0))
+          .query({
+            ...folderPageQueryOptions(accountId, role, mailboxName, 0),
+            staleTime: 0,
+          })
           .catch(noop);
       }
     })
@@ -64,7 +68,7 @@ export async function threadLoader({ params }: LoaderFunctionArgs) {
   if (!accountId) return replace("/login");
   if (!threadId) return { threadId: "" };
 
-  // Non-blocking prefetch for all IMAP messages inside this grouped thread
+  // Non-blocking prefetch for all IMAP messages inside this grouped thread.
   const sourceIds = findSourceThreadIdsInCache(accountId, threadId);
   for (const sid of sourceIds) {
     void queryClient.query(messageBodyQueryOptions(accountId, sid)).catch(noop);
