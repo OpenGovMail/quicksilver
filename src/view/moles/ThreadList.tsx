@@ -2,15 +2,12 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { Box, CircularProgress, IconButton, Typography } from "@mui/material";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import type { Thread } from "../../nonview/query/mailHelpers";
 import EmptyState from "../atoms/EmptyState";
 import ThreadListSkeleton from "../atoms/ThreadListSkeleton";
-import ThreadListItem from "./ThreadListItem";
-
-const ESTIMATED_ROW_HEIGHT = 92;
+import ThreadListVirtualized from "./ThreadListVirtualized";
 
 interface ThreadListProps {
   threads: Thread[];
@@ -48,7 +45,6 @@ const ThreadList = ({
   onPrefetch = undefined,
 }: ThreadListProps) => {
   const navigate = useNavigate();
-  const parentRef = useRef<HTMLDivElement | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = async () => {
@@ -62,7 +58,6 @@ const ThreadList = ({
     }
     setRefreshing(false);
   };
-
   // Predictive prefetch of the top 3 threads during idle time.
   useEffect(() => {
     if (!onPrefetch || !threads?.length) return;
@@ -83,21 +78,6 @@ const ThreadList = ({
     return () => cic(handle);
   }, [threads, onPrefetch]);
 
-  const rowVirtualizer = useVirtualizer({
-    count: threads?.length || 0,
-    getScrollElement: () => parentRef.current,
-    getItemKey: (index) => threads?.[index]?.id ?? index,
-    estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    overscan: 8,
-    enabled: !loading && threads?.length > 0,
-  });
-
-  // Reset scroll to the top whenever the page changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Only reset scroll when page changes.
-  useEffect(() => {
-    rowVirtualizer.scrollToOffset(0);
-  }, [page]);
-
   if (loading) {
     return <ThreadListSkeleton />;
   }
@@ -109,8 +89,6 @@ const ThreadList = ({
   const handleThreadClick = (threadId: string) => {
     startTransition(() => navigate(`/thread/${encodeURIComponent(threadId)}`));
   };
-
-  const items = rowVirtualizer.getVirtualItems();
 
   // Pager math: strictly reflects the Inbox server page window so grouped
   // Sent/Trash rows never inflate `end` past `total` (no more "1–63 of 50").
@@ -212,41 +190,13 @@ const ThreadList = ({
         </Box>
       )}
 
-      <Box ref={parentRef} sx={{ flex: 1, overflowY: "auto" }}>
-        <Box
-          sx={{
-            height: `${rowVirtualizer.getTotalSize()}px`,
-            position: "relative",
-            width: "100%",
-          }}
-        >
-          {items.map((virtualRow) => {
-            const thread = threads[virtualRow.index];
-            if (!thread) return null;
-            return (
-              <div
-                key={virtualRow.key}
-                data-index={virtualRow.index}
-                ref={rowVirtualizer.measureElement}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  transform: `translateY(${virtualRow.start}px)`,
-                }}
-              >
-                <ThreadListItem
-                  thread={thread}
-                  isSelected={thread.id === selectedThreadId}
-                  onClick={handleThreadClick}
-                  onPrefetch={onPrefetch}
-                />
-              </div>
-            );
-          })}
-        </Box>
-      </Box>
+      <ThreadListVirtualized
+        threads={threads}
+        page={page}
+        selectedThreadId={selectedThreadId}
+        onThreadClick={handleThreadClick}
+        onPrefetch={onPrefetch}
+      />
     </Box>
   );
 };
