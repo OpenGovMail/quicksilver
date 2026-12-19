@@ -1,40 +1,40 @@
 {
-    "$schema": "https://sanjaiyan-dev.github.io/urai-ecma/json-schema/v0/config.schema.json",
-    
-    // Path to the project directory or single source file
-    "input_project": "./src",
+  "$schema": "https://sanjaiyan-dev.github.io/urai-ecma/json-schema/v0/config.schema.json",
 
-    // Target output Markdown file path
-    "output_file": "./CONTEXT.md",
+  // Path to the project directory or single source file
+  "input_project": "./src",
 
-    // Ollama local endpoint URL (Optional, e.g., "http://localhost:11434")
-    "ollama_endpoint": "http://localhost:11434",
+  // Target output Markdown file path
+  "output_file": "./CONTEXT.md",
 
-    // Ollama Model Name (e.g., "gemma4", "ornith")
-    "ollama_modelname": "quick-silver",
+  // Ollama local endpoint URL (Optional, e.g., "http://localhost:11434")
+  "ollama_endpoint": "http://localhost:11434",
 
-    // Tailwind CSS / className pruning mode: "remove" | "remove_aggr" | "summarize" | "preserve"
-    // "remove": strips static class strings exceeding threshold while keeping dynamic expressions.
-    // "remove_aggr": aggressively removes class strings even if below character threshold.
-    // "summarize": sends class strings exceeding threshold to Ollama for 1-line style descriptions.
-    // "preserve": keeps classNames untouched.
-    "tailwind_mode": "preserve",
+  // Ollama Model Name (e.g., "gemma4", "ornith")
+  "ollama_modelname": "quick-silver",
 
-    // Character length threshold for Tailwind pruning (default: 96 characters)
-    "tailwind_threshold": 96,
+  // Tailwind CSS / className pruning mode: "remove" | "remove_aggr" | "summarize" | "preserve"
+  // "remove": strips static class strings exceeding threshold while keeping dynamic expressions.
+  // "remove_aggr": aggressively removes class strings even if below character threshold.
+  // "summarize": sends class strings exceeding threshold to Ollama for 1-line style descriptions.
+  // "preserve": keeps classNames untouched.
+  "tailwind_mode": "preserve",
 
-    // Summarize function block bodies using local Ollama or fallback to JSDoc comments
-    "summarize_functions": true,
+  // Character length threshold for Tailwind pruning (default: 96 characters)
+  "tailwind_threshold": 96,
 
-    // Line count threshold to trigger function summarization (default: 5 lines)
-    "summarize_functions_threshold": 5,
+  // Summarize function block bodies using local Ollama or fallback to JSDoc comments
+  "summarize_functions": true,
 
-    // Extract and generate Express/Fastify/Next.js/NestJS API Route Table
-    "generate_route_table": true,
+  // Line count threshold to trigger function summarization (default: 5 lines)
+  "summarize_functions_threshold": 5,
 
-    // Analyze React / React Native components and output detailed explanations
-    "analyze_react_components": true,
+  // Extract and generate Express/Fastify/Next.js/NestJS API Route Table
+  "generate_route_table": true,
 
-    // Generate ASCII File Structure & Module Dependency Graph
-    "generate_file_graph": true
+  // Analyze React / React Native components and output detailed explanations
+  "analyze_react_components": true,
+
+  // Generate ASCII File Structure & Module Dependency Graph
+  "generate_file_graph": true
 }

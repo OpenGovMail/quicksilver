@@ -220,7 +220,7 @@ graph LR;
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <CircularProgress>`
 
 ### React Component Breakdown: `<HotKeys>` 
 
@@ -231,7 +231,7 @@ graph LR;
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<ThemeProvider>, <CssBaseline>, <AuthProvider>, <AccountProvider>, <DataProvider>, <ComposeProvider>, <Routes>, <Route>, <LoginPage>, <RegisterPage>, <ForgotPasswordPage>, <ProtectedRoute>, <MailPage>, <ThreadPage>, <Navigate>, <Suspense>, <RouteFallback>, <ComposePage>, <ProfilePage>, <NotFoundPage>, <HotKeys>` 
+- **Rendered JSX Tree**: `<ThemeProvider>, <CssBaseline>, <AuthProvider>, <AccountProvider>, <DataProvider>, <ComposeProvider>, <Routes>, <Route>, <LoginPage>, <RegisterPage>, <ForgotPasswordPage>, <ProtectedRoute>, <MailPage>, <ThreadPage>, <Navigate>, <Suspense>, <RouteFallback>, <ComposePage>, <ProfilePage>, <NotFoundPage>, <HotKeys>`
 
 ### React Component Breakdown: `<AccountProvider>` 
 
@@ -243,7 +243,7 @@ graph LR;
   - Manages state `activeAccountId` via setter `setActiveAccountId`.
   - Manages state `loading` via setter `setLoading`.
 - **Hooks**: Uses `useAuth, useState, useMemo, useRef, useEffect, useCallback` (Total Side-Effects: 2).
-- **Rendered JSX Tree**: `<Provider>` 
+- **Rendered JSX Tree**: `<Provider>`
 
 ### React Component Breakdown: `<AuthProvider>` 
 
@@ -251,7 +251,7 @@ graph LR;
   - `children` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useMemo` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Provider>` 
+- **Rendered JSX Tree**: `<Provider>`
 
 ### React Component Breakdown: `<DataProvider>` 
 
@@ -271,14 +271,14 @@ graph LR;
   - Manages state `total` via setter `setTotal`.
   - Manages state `pageLoading` via setter `setPageLoading`.
 - **Hooks**: Uses `useAccount, useState, useRef, useCallback, useEffect, useMemo` (Total Side-Effects: 3).
-- **Rendered JSX Tree**: `<Provider>` 
+- **Rendered JSX Tree**: `<Provider>`
 
 ### React Component Breakdown: `<AccentBar>` 
 
 - **Props**:
   - `color` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<div>` 
+- **Rendered JSX Tree**: `<div>`
 
 ### React Component Breakdown: `<BrandFooter>` 
 
@@ -286,77 +286,77 @@ graph LR;
   - `company` (type: `any`)
   - `footerNote` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Section>, <Text>` 
+- **Rendered JSX Tree**: `<Section>, <Text>`
 
 ### React Component Breakdown: `<SimpleTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>`
 
 ### React Component Breakdown: `<CTATemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<NewsletterTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<AnnouncementTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Text>, <Heading>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<MeetingTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Row>, <Column>, <Text>, <Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Row>, <Column>, <Text>, <Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<ReceiptTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Row>, <Column>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Row>, <Column>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<MarkdownTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Markdown>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Markdown>, <BrandFooter>`
 
 ### React Component Breakdown: `<OtpTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <BrandFooter>`
 
 ### React Component Breakdown: `<PasswordResetTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Button>, <Hr>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Button>, <Hr>, <BrandFooter>`
 
 ### React Component Breakdown: `<FeedbackTemplate>` 
 
 - **Props**:
   - `values` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Button>, <BrandFooter>` 
+- **Rendered JSX Tree**: `<Html>, <Head>, <Preview>, <Body>, <Container>, <AccentBar>, <Section>, <Heading>, <Text>, <Button>, <BrandFooter>`
 
 ### React Component Breakdown: `<AttachmentInfo>` 
 
@@ -364,7 +364,7 @@ graph LR;
   - `name` (type: `any`)
   - `size` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Typography>` 
+- **Rendered JSX Tree**: `<Box>, <Typography>`
 
 ### React Component Breakdown: `<ConfirmDialog>` 
 
@@ -380,7 +380,7 @@ graph LR;
   - `onCancel` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useTheme, useMediaQuery` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Dialog>, <DialogTitle>, <DialogContent>, <DialogContentText>, <DialogActions>, <Button>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Dialog>, <DialogTitle>, <DialogContent>, <DialogContentText>, <DialogActions>, <Button>, <CircularProgress>`
 
 ### React Component Breakdown: `<EmptyState>` 
 
@@ -389,7 +389,7 @@ graph LR;
   - `description` (type: `any`) [optional]
   - `action` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Icon>, <Typography>` 
+- **Rendered JSX Tree**: `<Box>, <Icon>, <Typography>`
 
 ### React Component Breakdown: `<ErrorMessage>` 
 
@@ -399,7 +399,7 @@ graph LR;
   - `severity` (type: `any`) [optional]
   - `variant` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Alert>, <IconButton>, <CloseIcon>` 
+- **Rendered JSX Tree**: `<Alert>, <IconButton>, <CloseIcon>`
 
 ### React Component Breakdown: `<FloatingActionButton>` 
 
@@ -408,7 +408,7 @@ graph LR;
   - `ariaLabel` (type: `any`)
   - `color` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Fab>` 
+- **Rendered JSX Tree**: `<Fab>`
 
 ### React Component Breakdown: `<MessageContent>` 
 
@@ -417,7 +417,7 @@ graph LR;
   - `contentHtml` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useMemo` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<IsolatedHTML>, <Typography>` 
+- **Rendered JSX Tree**: `<IsolatedHTML>, <Typography>`
 
 ### React Component Breakdown: `<IsolatedHTML>` 
 
@@ -426,7 +426,7 @@ graph LR;
 - **State Management**:
   - Manages state `height` via setter `setHeight`.
 - **Hooks**: Uses `useRef, useMemo, useState, useEffect` (Total Side-Effects: 2).
-- **Rendered JSX Tree**: `<Box>, <iframe>` 
+- **Rendered JSX Tree**: `<Box>, <iframe>`
 
 ### React Component Breakdown: `<MessageMeta>` 
 
@@ -435,13 +435,13 @@ graph LR;
   - `isRead` (type: `any`)
   - `isSent` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Timestamp>, <CheckIcon>` 
+- **Rendered JSX Tree**: `<Box>, <Timestamp>, <CheckIcon>`
 
 ### React Component Breakdown: `<MessageSkeleton>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Skeleton>` 
+- **Rendered JSX Tree**: `<Box>, <Skeleton>`
 
 ### React Component Breakdown: `<ParticipantList>` 
 
@@ -449,27 +449,27 @@ graph LR;
   - `participants` (type: `any`) [optional]
   - `max` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Typography>` 
+- **Rendered JSX Tree**: `<Typography>`
 
 ### React Component Breakdown: `<ThreadListSkeletonRow>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Skeleton>` 
+- **Rendered JSX Tree**: `<Box>, <Skeleton>`
 
 ### React Component Breakdown: `<ThreadListSkeleton>` 
 
 - **Props**:
   - `rows` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <ThreadListSkeletonRow>` 
+- **Rendered JSX Tree**: `<Box>, <ThreadListSkeletonRow>`
 
 ### React Component Breakdown: `<Timestamp>` 
 
 - **Props**:
   - `date` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Typography>` 
+- **Rendered JSX Tree**: `<Typography>`
 
 ### React Component Breakdown: `<AddAccountForm>` 
 
@@ -483,7 +483,7 @@ graph LR;
   - Manages state `formError` via setter `setFormError`.
   - Manages state `createdAccount` via setter `setCreatedAccount`.
 - **Hooks**: Uses `useState, useForm, useWatch` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <MobileStepper>, <span>, <ErrorMessage>, <Stack>, <Typography>, <TextField>, <Button>, <MenuItem>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <MobileStepper>, <span>, <ErrorMessage>, <Stack>, <Typography>, <TextField>, <Button>, <MenuItem>, <CircularProgress>`
 
 ### React Component Breakdown: `<AppLayout>` 
 
@@ -495,7 +495,7 @@ graph LR;
   - `onSearch` (type: `any`) [optional]
   - `actions` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Header>` 
+- **Rendered JSX Tree**: `<Box>, <Header>`
 
 ### React Component Breakdown: `<AttachmentList>` 
 
@@ -506,7 +506,7 @@ graph LR;
   - `onPreview` (type: `any`) [optional]
   - `editable` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Typography>, <AttachmentPreview>` 
+- **Rendered JSX Tree**: `<Box>, <Typography>, <AttachmentPreview>`
 
 ### React Component Breakdown: `<AttachmentPreview>` 
 
@@ -516,7 +516,7 @@ graph LR;
   - `onDownload` (type: `any`) [optional]
   - `onPreview` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <InsertDriveFileIcon>, <AttachmentInfo>, <IconButton>, <VisibilityIcon>, <DownloadIcon>, <CloseIcon>` 
+- **Rendered JSX Tree**: `<Box>, <InsertDriveFileIcon>, <AttachmentInfo>, <IconButton>, <VisibilityIcon>, <DownloadIcon>, <CloseIcon>`
 
 ### React Component Breakdown: `<AttachmentViewer>` 
 
@@ -530,7 +530,7 @@ graph LR;
   - `error` (type: `any`) [optional]
   - `onDownload` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Dialog>, <DialogTitle>, <Typography>, <IconButton>, <DownloadIcon>, <CloseIcon>, <DialogContent>, <CircularProgress>, <Box>` 
+- **Rendered JSX Tree**: `<Dialog>, <DialogTitle>, <Typography>, <IconButton>, <DownloadIcon>, <CloseIcon>, <DialogContent>, <CircularProgress>, <Box>`
 
 ### React Component Breakdown: `<ComposeActions>` 
 
@@ -539,7 +539,7 @@ graph LR;
   - `onSaveDraft` (type: `any`)
   - `onDiscard` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <IconButton>, <AttachFileIcon>, <Button>, <SaveIcon>, <DeleteOutlineIcon>` 
+- **Rendered JSX Tree**: `<Box>, <IconButton>, <AttachFileIcon>, <Button>, <SaveIcon>, <DeleteOutlineIcon>`
 
 ### React Component Breakdown: `<ComposeDialog>` 
 
@@ -554,7 +554,7 @@ graph LR;
   - `sendLabel` (type: `any`) [optional]
 - **State**: Stateless component.
 - **Hooks**: Uses `useTheme, useMediaQuery` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Dialog>, <ComposePanel>` 
+- **Rendered JSX Tree**: `<Dialog>, <ComposePanel>`
 
 ### React Component Breakdown: `<ComposeForm>` 
 
@@ -569,7 +569,7 @@ graph LR;
   - `onTemplateSelect` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useRef, useFormState, useWatch` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <Controller>, <RecipientInput>, <FormHelperText>, <TextField>, <ToggleButtonGroup>, <ToggleButton>, <NotesIcon>, <DashboardCustomizeOutlinedIcon>, <TemplateEditor>, <TemplateGallery>, <ComposeActions>, <input>` 
+- **Rendered JSX Tree**: `<Box>, <Controller>, <RecipientInput>, <FormHelperText>, <TextField>, <ToggleButtonGroup>, <ToggleButton>, <NotesIcon>, <DashboardCustomizeOutlinedIcon>, <TemplateEditor>, <TemplateGallery>, <ComposeActions>, <input>`
 
 ### React Component Breakdown: `<ComposeHeader>` 
 
@@ -582,7 +582,7 @@ graph LR;
   - Manages state `sending` via setter `setSending`.
   - Manages state `error` via setter `setError`.
 - **Hooks**: Uses `useNavigate, useState, useRef, useEffect` (Total Side-Effects: 1).
-- **Rendered JSX Tree**: `<Box>, <IconButton>, <CloseIcon>, <Typography>, <Button>, <CircularProgress>, <SendIcon>, <Snackbar>, <Alert>` 
+- **Rendered JSX Tree**: `<Box>, <IconButton>, <CloseIcon>, <Typography>, <Button>, <CircularProgress>, <SendIcon>, <Snackbar>, <Alert>`
 
 ### React Component Breakdown: `<ComposePanel>` 
 
@@ -597,7 +597,7 @@ graph LR;
   - `onSavedDraft` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useData, useForm, useWatch, useRef, useMemo` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <ComposeHeader>, <ComposeForm>, <AttachmentList>` 
+- **Rendered JSX Tree**: `<Box>, <ComposeHeader>, <ComposeForm>, <AttachmentList>`
 
 ### React Component Breakdown: `<ComposeProvider>` 
 
@@ -608,7 +608,7 @@ graph LR;
   - Manages state `initial` via setter `setInitial`.
   - Manages state `sentToast` via setter `setSentToast`.
 - **Hooks**: Uses `useState, useCallback` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Provider>, <Activity>, <Suspense>, <ComposeDialog>, <Snackbar>` 
+- **Rendered JSX Tree**: `<Provider>, <Activity>, <Suspense>, <ComposeDialog>, <Snackbar>`
 
 ### React Component Breakdown: `<Header>` 
 
@@ -622,7 +622,7 @@ graph LR;
   - `onSearch` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useTheme, useMediaQuery, useNavigate, useAccount, useColorScheme` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<AppBar>, <Toolbar>, <Box>, <TitleIcon>, <Typography>, <SearchBar>, <Tooltip>, <IconButton>, <ActionIcon>, <LightModeOutlinedIcon>, <DarkModeOutlinedIcon>, <Avatar>` 
+- **Rendered JSX Tree**: `<AppBar>, <Toolbar>, <Box>, <TitleIcon>, <Typography>, <SearchBar>, <Tooltip>, <IconButton>, <ActionIcon>, <LightModeOutlinedIcon>, <DarkModeOutlinedIcon>, <Avatar>`
 
 ### React Component Breakdown: `<LoginForm>` 
 
@@ -632,7 +632,7 @@ graph LR;
 - **State Management**:
   - Manages state `formError` via setter `setFormError`.
 - **Hooks**: Uses `useState, useForm` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Controller>, <FormControlLabel>, <Checkbox>, <Button>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Controller>, <FormControlLabel>, <Checkbox>, <Button>, <CircularProgress>`
 
 ### React Component Breakdown: `<MessageBubble>` 
 
@@ -648,7 +648,7 @@ graph LR;
   - Manages state `preview` via setter `setPreview`.
   - Manages state `menu` via setter `setMenu`.
 - **Hooks**: Uses `useState, useRef, useEffect` (Total Side-Effects: 1).
-- **Rendered JSX Tree**: `<Box>, <DeleteOutlineIcon>, <Typography>, <MessageContent>, <AttachmentList>, <MessageMeta>, <IconButton>, <MoreVertIcon>, <Menu>, <MenuItem>, <ListItemIcon>, <MoveToInboxIcon>, <ListItemText>, <ContentCopyIcon>, <Divider>, <DeleteForeverIcon>, <ReplyIcon>, <ReplyAllIcon>, <ForwardIcon>, <MarkEmailUnreadIcon>, <ArchiveOutlinedIcon>, <AttachmentViewer>` 
+- **Rendered JSX Tree**: `<Box>, <DeleteOutlineIcon>, <Typography>, <MessageContent>, <AttachmentList>, <MessageMeta>, <IconButton>, <MoreVertIcon>, <Menu>, <MenuItem>, <ListItemIcon>, <MoveToInboxIcon>, <ListItemText>, <ContentCopyIcon>, <Divider>, <DeleteForeverIcon>, <ReplyIcon>, <ReplyAllIcon>, <ForwardIcon>, <MarkEmailUnreadIcon>, <ArchiveOutlinedIcon>, <AttachmentViewer>`
 
 ### React Component Breakdown: `<AddressLine>` 
 
@@ -656,7 +656,7 @@ graph LR;
   - `label` (type: `any`)
   - `people` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Typography>, <Box>` 
+- **Rendered JSX Tree**: `<Typography>, <Box>`
 
 ### React Component Breakdown: `<MessageGroup>` 
 
@@ -668,7 +668,7 @@ graph LR;
   - `onMessageAction` (type: `any`) [optional]
 - **State**: Stateless component.
 - **Hooks**: Uses `useAccount` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <Typography>, <AddressLine>, <Tooltip>, <Avatar>, <MessageBubble>` 
+- **Rendered JSX Tree**: `<Box>, <Typography>, <AddressLine>, <Tooltip>, <Avatar>, <MessageBubble>`
 
 ### React Component Breakdown: `<PasswordResetForm>` 
 
@@ -678,7 +678,7 @@ graph LR;
 - **State Management**:
   - Manages state `successMessage` via setter `setSuccessMessage`.
 - **Hooks**: Uses `useState, useForm` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Button>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Button>, <CircularProgress>`
 
 ### React Component Breakdown: `<ProfileForm>` 
 
@@ -689,14 +689,14 @@ graph LR;
   - Manages state `error` via setter `setError`.
   - Manages state `success` via setter `setSuccess`.
 - **Hooks**: Uses `useState, useForm, useWatch` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <Stack>, <ErrorMessage>, <TextField>, <Divider>, <Typography>, <Controller>, <MenuItem>, <Button>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <Stack>, <ErrorMessage>, <TextField>, <Divider>, <Typography>, <Controller>, <MenuItem>, <Button>, <CircularProgress>`
 
 ### React Component Breakdown: `<ProfileHeader>` 
 
 - **Props**:
   - `user` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Avatar>, <Typography>` 
+- **Rendered JSX Tree**: `<Box>, <Avatar>, <Typography>`
 
 ### React Component Breakdown: `<ProtectedRoute>` 
 
@@ -704,7 +704,7 @@ graph LR;
   - `children` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useAccount` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <CircularProgress>, <Navigate>` 
+- **Rendered JSX Tree**: `<Box>, <CircularProgress>, <Navigate>`
 
 ### React Component Breakdown: `<RegistrationForm>` 
 
@@ -714,7 +714,7 @@ graph LR;
 - **State Management**:
   - Manages state `formError` via setter `setFormError`.
 - **Hooks**: Uses `useState, useForm, useWatch` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Divider>, <Typography>, <MenuItem>, <Button>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <ErrorMessage>, <TextField>, <Divider>, <Typography>, <MenuItem>, <Button>, <CircularProgress>`
 
 ### React Component Breakdown: `<ReplyBar>` 
 
@@ -728,7 +728,7 @@ graph LR;
   - `placeholder` (type: `any`) [optional]
   - `sending` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Paper>, <Tooltip>, <IconButton>, <ReplyAllIcon>, <EditIcon>, <InputBase>, <span>, <SendIcon>` 
+- **Rendered JSX Tree**: `<Box>, <Paper>, <Tooltip>, <IconButton>, <ReplyAllIcon>, <EditIcon>, <InputBase>, <span>, <SendIcon>`
 
 ### React Component Breakdown: `<SearchBar>` 
 
@@ -738,7 +738,7 @@ graph LR;
 - **State Management**:
   - Manages state `value` via setter `setValue`.
 - **Hooks**: Uses `useState` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Paper>, <SearchIcon>, <InputBase>, <IconButton>, <CloseIcon>` 
+- **Rendered JSX Tree**: `<Paper>, <SearchIcon>, <InputBase>, <IconButton>, <CloseIcon>`
 
 ### React Component Breakdown: `<FieldInput>` 
 
@@ -747,7 +747,7 @@ graph LR;
   - `value` (type: `any`)
   - `onChange` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<TextField>, <InputAdornment>, <Box>` 
+- **Rendered JSX Tree**: `<TextField>, <InputAdornment>, <Box>`
 
 ### React Component Breakdown: `<TemplateEditor>` 
 
@@ -758,7 +758,7 @@ graph LR;
   - `onChangeTemplate` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useDeferredValue` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <Typography>, <Button>, <SwapHorizIcon>, <FieldInput>, <TemplatePreview>` 
+- **Rendered JSX Tree**: `<Box>, <Typography>, <Button>, <SwapHorizIcon>, <FieldInput>, <TemplatePreview>`
 
 ### React Component Breakdown: `<TemplateGallery>` 
 
@@ -766,7 +766,7 @@ graph LR;
   - `onSelect` (type: `any`)
   - `selectedId` (type: `any`)
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Card>, <CardActionArea>, <Chip>, <Typography>` 
+- **Rendered JSX Tree**: `<Box>, <Card>, <CardActionArea>, <Chip>, <Typography>`
 
 ### React Component Breakdown: `<TemplatePreview>` 
 
@@ -778,7 +778,7 @@ graph LR;
   - Manages state `loading` via setter `setLoading`.
   - Manages state `device` via setter `setDevice`.
 - **Hooks**: Uses `useState, useEffect` (Total Side-Effects: 1).
-- **Rendered JSX Tree**: `<Box>, <Typography>, <ToggleButtonGroup>, <ToggleButton>, <DesktopWindowsOutlinedIcon>, <PhoneIphoneOutlinedIcon>, <CircularProgress>, <iframe>` 
+- **Rendered JSX Tree**: `<Box>, <Typography>, <ToggleButtonGroup>, <ToggleButton>, <DesktopWindowsOutlinedIcon>, <PhoneIphoneOutlinedIcon>, <CircularProgress>, <iframe>`
 
 ### React Component Breakdown: `<ThreadHeader>` 
 
@@ -786,7 +786,7 @@ graph LR;
   - `thread` (type: `any`)
 - **State**: Stateless component.
 - **Hooks**: Uses `useNavigate, useTheme, useMediaQuery` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <MuiIconButton>, <ArrowBackIcon>, <Typography>` 
+- **Rendered JSX Tree**: `<Box>, <MuiIconButton>, <ArrowBackIcon>, <Typography>`
 
 ### React Component Breakdown: `<ThreadList>` 
 
@@ -807,7 +807,7 @@ graph LR;
 - **State Management**:
   - Manages state `refreshing` via setter `setRefreshing`.
 - **Hooks**: Uses `useNavigate, useRef, useState, useEffect, useVirtualizer` (Total Side-Effects: 2).
-- **Rendered JSX Tree**: `<ThreadListSkeleton>, <EmptyState>, <Box>, <IconButton>, <CircularProgress>, <RefreshIcon>, <Typography>, <ChevronLeftIcon>, <ChevronRightIcon>, <div>, <ThreadListItem>` 
+- **Rendered JSX Tree**: `<ThreadListSkeleton>, <EmptyState>, <Box>, <IconButton>, <CircularProgress>, <RefreshIcon>, <Typography>, <ChevronLeftIcon>, <ChevronRightIcon>, <div>, <ThreadListItem>`
 
 ### React Component Breakdown: `<ThreadListItem>` 
 
@@ -817,7 +817,7 @@ graph LR;
   - `onClick` (type: `any`)
   - `onPrefetch` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <Avatar>, <Typography>, <Timestamp>, <DeleteOutlineIcon>, <AttachFileIcon>` 
+- **Rendered JSX Tree**: `<Box>, <Avatar>, <Typography>, <Timestamp>, <DeleteOutlineIcon>, <AttachFileIcon>`
 
 ### React Component Breakdown: `<ThreadView>` 
 
@@ -829,14 +829,14 @@ graph LR;
   - `onFetchAttachment` (type: `any`)
   - `onMessageAction` (type: `any`) [optional]
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<MessageSkeleton>, <Box>, <MessageGroup>` 
+- **Rendered JSX Tree**: `<MessageSkeleton>, <Box>, <MessageGroup>`
 
 ### React Component Breakdown: `<ComposePage>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
 - **Hooks**: Uses `useNavigate, useSearchParams` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<AppLayout>, <ComposePanel>` 
+- **Rendered JSX Tree**: `<AppLayout>, <ComposePanel>`
 
 ### React Component Breakdown: `<ForgotPasswordPage>` 
 
@@ -844,7 +844,7 @@ graph LR;
 - **State Management**:
   - Manages state `loading` via setter `setLoading`.
 - **Hooks**: Uses `useState` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <PasswordResetForm>, <Link>` 
+- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <PasswordResetForm>, <Link>`
 
 ### React Component Breakdown: `<LoginPage>` 
 
@@ -852,7 +852,7 @@ graph LR;
 - **State Management**:
   - Manages state `loading` via setter `setLoading`.
 - **Hooks**: Uses `useNavigate, useAccount, useState` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <LoginForm>, <Link>` 
+- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <LoginForm>, <Link>`
 
 ### React Component Breakdown: `<MailPage>` 
 
@@ -862,21 +862,21 @@ graph LR;
   - Manages state `sidebarWidth` via setter `setSidebarWidth`.
   - Manages state `resizingSidebar` via setter `setResizingSidebar`.
 - **Hooks**: Uses `useTheme, useMediaQuery, useMatch, useData, useCompose, useState, useDeferredValue, useRef, useEffect, useMiniSearch, useCallback, useMemo` (Total Side-Effects: 5).
-- **Rendered JSX Tree**: `<ThreadList>, <AppLayout>, <Box>, <Outlet>, <EmptyState>, <Fab>, <EditIcon>` 
+- **Rendered JSX Tree**: `<ThreadList>, <AppLayout>, <Box>, <Outlet>, <EmptyState>, <Fab>, <EditIcon>`
 
 ### React Component Breakdown: `<NotFoundPage>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
 - **Hooks**: Uses `useNavigate` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <EmptyState>, <ErrorOutlineIcon>, <Button>` 
+- **Rendered JSX Tree**: `<Box>, <EmptyState>, <ErrorOutlineIcon>, <Button>`
 
 ### React Component Breakdown: `<ProfilePage>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
 - **Hooks**: Uses `useAccount, useNavigate` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<AppLayout>, <Box>, <ProfileHeader>, <ProfileForm>, <Button>, <LogoutIcon>` 
+- **Rendered JSX Tree**: `<AppLayout>, <Box>, <ProfileHeader>, <ProfileForm>, <Button>, <LogoutIcon>`
 
 ### React Component Breakdown: `<RegisterPage>` 
 
@@ -884,7 +884,7 @@ graph LR;
 - **State Management**:
   - Manages state `loading` via setter `setLoading`.
 - **Hooks**: Uses `useNavigate, useAccount, useState` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <RegistrationForm>, <Link>` 
+- **Rendered JSX Tree**: `<Container>, <Box>, <Typography>, <RegistrationForm>, <Link>`
 
 ### React Component Breakdown: `<ThreadPage>` 
 
@@ -902,13 +902,13 @@ graph LR;
   - Manages state `toast` via setter `setToast`.
   - Manages state `actionError` via setter `setActionError`.
 - **Hooks**: Uses `useParams, useNavigate, useData, useAccount, useState, useEffect, useRef, useMemo, useHotkeys` (Total Side-Effects: 5).
-- **Rendered JSX Tree**: `<Box>, <CircularProgress>, <EmptyState>, <ThreadHeader>, <Alert>, <ThreadView>, <ReplyBar>, <Suspense>, <ComposeDialog>, <Snackbar>` 
+- **Rendered JSX Tree**: `<Box>, <CircularProgress>, <EmptyState>, <ThreadHeader>, <Alert>, <ThreadView>, <ReplyBar>, <Suspense>, <ComposeDialog>, <Snackbar>`
 
 ### React Component Breakdown: `<RouteFallback>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<Box>, <CircularProgress>` 
+- **Rendered JSX Tree**: `<Box>, <CircularProgress>`
 
 ### React Component Breakdown: `<HotKeys>` 
 
@@ -920,26 +920,26 @@ graph LR;
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
 - **Hooks**: Uses `useNavigation` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<LinearProgress>` 
+- **Rendered JSX Tree**: `<LinearProgress>`
 
 ### React Component Breakdown: `<RootLayout>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <DataProvider>, <ComposeProvider>, <NavigationProgress>, <Outlet>, <HotKeys>` 
+- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <DataProvider>, <ComposeProvider>, <NavigationProgress>, <Outlet>, <HotKeys>`
 
 ### React Component Breakdown: `<ProtectedLayout>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<ProtectedRoute>, <Outlet>` 
+- **Rendered JSX Tree**: `<ProtectedRoute>, <Outlet>`
 
 ### React Component Breakdown: `<RootErrorBoundary>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
 - **Hooks**: Uses `useRouteError` (Total Side-Effects: 0).
-- **Rendered JSX Tree**: `<Box>, <h1>` 
+- **Rendered JSX Tree**: `<Box>, <h1>`
 
 ---
 
@@ -1095,233 +1095,281 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(<Reac
 ```typescript
 import type { APIErrorBody } from "./types";
 export class APIError extends Error {
-    readonly status: number;
-    readonly code: string;
-    constructor(status: number, code: string, message: string){}
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {}
 }
 interface ClientOptions {
-    baseURL: string;
-    getToken: () => string | null;
-    onUnauthorized: () => void;
+  baseURL: string;
+  getToken: () => string | null;
+  onUnauthorized: () => void;
 }
 export class APIClient {
-    private readonly baseURL: string;
-    private readonly getToken: () => string | null;
-    private readonly onUnauthorized: () => void;
-    constructor(opts: ClientOptions){}
-    async request<T = unknown>(method: string, path: string, body?: unknown, options: {
-        auth?: boolean;
-        signal?: AbortSignal;
-    } = {}): Promise<T> {
-        '/* "Strip a trailing slash so callers can safely write `${baseURL}/api/...`." */';
-    }
-    get<T>(path: string, signal?: AbortSignal): Promise<T> {
-        '/* "Tell the AuthContext to drop the stale session." */';
-    }
-    async getBlob(path: string, signal?: AbortSignal): Promise<Blob> {
-        '/* "Fetches a binary resource (e.g. an attachment) as a Blob, carrying the auth" */';
-    }
-    post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-        '/* "Executes logic for method APIClient.post" */';
-    }
-    patch<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-        '/* "Executes logic for method APIClient.patch" */';
-    }
-    delete<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-        '/* "Unauthenticated variant for the login call." */';
-    }
-    postUnauthed<T>(path: string, body?: unknown): Promise<T> {
-        '/* "Unauthenticated variant for the login call." */';
-    }
-    sseURL(path: string, params: Record<string, string> = {}): string {
-        '/* "Builds an absolute URL for an SSE (EventSource) endpoint. The browser" */';
-    }
+  private readonly baseURL: string;
+  private readonly getToken: () => string | null;
+  private readonly onUnauthorized: () => void;
+  constructor(opts: ClientOptions) {}
+  async request<T = unknown>(
+    method: string,
+    path: string,
+    body?: unknown,
+    options: {
+      auth?: boolean;
+      signal?: AbortSignal;
+    } = {},
+  ): Promise<T> {
+    '/* "Strip a trailing slash so callers can safely write `${baseURL}/api/...`." */';
+  }
+  get<T>(path: string, signal?: AbortSignal): Promise<T> {
+    '/* "Tell the AuthContext to drop the stale session." */';
+  }
+  async getBlob(path: string, signal?: AbortSignal): Promise<Blob> {
+    '/* "Fetches a binary resource (e.g. an attachment) as a Blob, carrying the auth" */';
+  }
+  post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+    '/* "Executes logic for method APIClient.post" */';
+  }
+  patch<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+    '/* "Executes logic for method APIClient.patch" */';
+  }
+  delete<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+    '/* "Unauthenticated variant for the login call." */';
+  }
+  postUnauthed<T>(path: string, body?: unknown): Promise<T> {
+    '/* "Unauthenticated variant for the login call." */';
+  }
+  sseURL(path: string, params: Record<string, string> = {}): string {
+    '/* "Builds an absolute URL for an SSE (EventSource) endpoint. The browser" */';
+  }
 }
 export function defaultBaseURL(): string {
-    '/* "Resolves the API base URL from Vite env, falling back to a same-origin /api" */';
+  '/* "Resolves the API base URL from Vite env, falling back to a same-origin /api" */';
 }
-
 ```
 
 ### File: `nonview/api/endpoints.ts`
 
 ```typescript
 import type { APIClient } from "./client";
-import type { LoginRequest, LoginResponse, MailboxDelta, MailboxListResponse, Message, MessageListResponse, OutgoingMessage } from "./types";
+import type {
+  LoginRequest,
+  LoginResponse,
+  MailboxDelta,
+  MailboxListResponse,
+  Message,
+  MessageListResponse,
+  OutgoingMessage,
+} from "./types";
 const v1 = "/api/v1";
 export const auth = {
-    login (client: APIClient, req: LoginRequest) {
-        return client.postUnauthed<LoginResponse>(`${v1}/auth/login`, req);
-    },
-    logout (client: APIClient) {
-        return client.post<{
-            status: string;
-        }>(`${v1}/auth/logout`);
-    }
+  login(client: APIClient, req: LoginRequest) {
+    return client.postUnauthed<LoginResponse>(`${v1}/auth/login`, req);
+  },
+  logout(client: APIClient) {
+    return client.post<{
+      status: string;
+    }>(`${v1}/auth/logout`);
+  },
 };
 export const mailboxes = {
-    list (client: APIClient, signal?: AbortSignal) {
-        return client.get<MailboxListResponse>(`${v1}/mailboxes`, signal);
-    },
-    listMessages (client: APIClient, mailbox: string, opts: {
-        limit?: number;
-        before?: number;
-    } = {}, signal?: AbortSignal) {
-        const params = new URLSearchParams();
-        if (opts.limit) params.set("limit", String(opts.limit));
-        if (opts.before) params.set("before", String(opts.before));
-        const qs = params.toString();
-        const path = `${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages${qs ? `?${qs}` : ""}`;
-        return client.get<MessageListResponse>(path, signal);
-    },
-    changes (client: APIClient, mailbox: string, opts: {
-        uidvalidity?: number;
-        known?: number[];
-        limit?: number;
-    } = {}, signal?: AbortSignal) {
-        const params = new URLSearchParams();
-        if (opts.uidvalidity) params.set("uidvalidity", String(opts.uidvalidity));
-        if (opts.limit) params.set("limit", String(opts.limit));
-        if (opts.known?.length) params.set("known", opts.known.join(","));
-        const qs = params.toString();
-        const path = `${v1}/mailboxes/${encodeURIComponent(mailbox)}/changes${qs ? `?${qs}` : ""}`;
-        return client.get<MailboxDelta>(path, signal);
-    }
+  list(client: APIClient, signal?: AbortSignal) {
+    return client.get<MailboxListResponse>(`${v1}/mailboxes`, signal);
+  },
+  listMessages(
+    client: APIClient,
+    mailbox: string,
+    opts: {
+      limit?: number;
+      before?: number;
+    } = {},
+    signal?: AbortSignal,
+  ) {
+    const params = new URLSearchParams();
+    if (opts.limit) params.set("limit", String(opts.limit));
+    if (opts.before) params.set("before", String(opts.before));
+    const qs = params.toString();
+    const path = `${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages${qs ? `?${qs}` : ""}`;
+    return client.get<MessageListResponse>(path, signal);
+  },
+  changes(
+    client: APIClient,
+    mailbox: string,
+    opts: {
+      uidvalidity?: number;
+      known?: number[];
+      limit?: number;
+    } = {},
+    signal?: AbortSignal,
+  ) {
+    const params = new URLSearchParams();
+    if (opts.uidvalidity) params.set("uidvalidity", String(opts.uidvalidity));
+    if (opts.limit) params.set("limit", String(opts.limit));
+    if (opts.known?.length) params.set("known", opts.known.join(","));
+    const qs = params.toString();
+    const path = `${v1}/mailboxes/${encodeURIComponent(mailbox)}/changes${qs ? `?${qs}` : ""}`;
+    return client.get<MailboxDelta>(path, signal);
+  },
 };
 export const messages = {
-    get (client: APIClient, mailbox: string, uid: number, signal?: AbortSignal) {
-        return client.get<Message>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`, signal);
-    },
-    send (client: APIClient, msg: OutgoingMessage) {
-        return client.post<{
-            status: string;
-        }>(`${v1}/messages`, msg);
-    },
-    attachment (client: APIClient, mailbox: string, uid: number, id: string, signal?: AbortSignal) {
-        return client.getBlob(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}/attachments/${encodeURIComponent(id)}`, signal);
-    },
-    setFlags (client: APIClient, mailbox: string, uid: number, flags: string[], add: boolean) {
-        return client.patch<{
-            status: string;
-        }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}/flags`, {
-            flags,
-            add
-        });
-    },
-    remove (client: APIClient, mailbox: string, uid: number, trash?: string) {
-        const body = trash ? {
-            trash
-        } : undefined;
-        return client.delete<{
-            status: string;
-        }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`, body);
-    },
-    removePermanent (client: APIClient, mailbox: string, uid: number) {
-        return client.delete<{
-            status: string;
-        }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`, {
-            permanent: true
-        });
-    },
-    find (client: APIClient, mailbox: string, messageId: string, signal?: AbortSignal) {
-        return client.get<{
-            uid: number;
-        }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/find?message_id=${encodeURIComponent(messageId)}`, signal);
-    }
+  get(client: APIClient, mailbox: string, uid: number, signal?: AbortSignal) {
+    return client.get<Message>(
+      `${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`,
+      signal,
+    );
+  },
+  send(client: APIClient, msg: OutgoingMessage) {
+    return client.post<{
+      status: string;
+    }>(`${v1}/messages`, msg);
+  },
+  attachment(
+    client: APIClient,
+    mailbox: string,
+    uid: number,
+    id: string,
+    signal?: AbortSignal,
+  ) {
+    return client.getBlob(
+      `${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}/attachments/${encodeURIComponent(id)}`,
+      signal,
+    );
+  },
+  setFlags(
+    client: APIClient,
+    mailbox: string,
+    uid: number,
+    flags: string[],
+    add: boolean,
+  ) {
+    return client.patch<{
+      status: string;
+    }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}/flags`, {
+      flags,
+      add,
+    });
+  },
+  remove(client: APIClient, mailbox: string, uid: number, trash?: string) {
+    const body = trash
+      ? {
+          trash,
+        }
+      : undefined;
+    return client.delete<{
+      status: string;
+    }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`, body);
+  },
+  removePermanent(client: APIClient, mailbox: string, uid: number) {
+    return client.delete<{
+      status: string;
+    }>(`${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/${uid}`, {
+      permanent: true,
+    });
+  },
+  find(
+    client: APIClient,
+    mailbox: string,
+    messageId: string,
+    signal?: AbortSignal,
+  ) {
+    return client.get<{
+      uid: number;
+    }>(
+      `${v1}/mailboxes/${encodeURIComponent(mailbox)}/messages/find?message_id=${encodeURIComponent(messageId)}`,
+      signal,
+    );
+  },
 };
-
 ```
 
 ### File: `nonview/api/types.ts`
 
 ```typescript
 export interface Address {
-    name?: string;
-    email: string;
+  name?: string;
+  email: string;
 }
 export interface Mailbox {
-    name: string;
-    delimiter?: string;
-    flags?: string[];
-    role?: "inbox" | "sent" | "drafts" | "trash" | "junk" | "archive" | "";
+  name: string;
+  delimiter?: string;
+  flags?: string[];
+  role?: "inbox" | "sent" | "drafts" | "trash" | "junk" | "archive" | "";
 }
 export interface Envelope {
-    uid: number;
-    from: Address[];
-    to: Address[];
-    cc?: Address[];
-    subject: string;
-    date: string;
-    flags: string[];
-    has_attachments: boolean;
-    preview?: string;
+  uid: number;
+  from: Address[];
+  to: Address[];
+  cc?: Address[];
+  subject: string;
+  date: string;
+  flags: string[];
+  has_attachments: boolean;
+  preview?: string;
 }
 export interface AttachmentMeta {
-    id: string;
-    filename: string;
-    mime_type: string;
-    size: number;
+  id: string;
+  filename: string;
+  mime_type: string;
+  size: number;
 }
 export interface Message extends Envelope {
-    body_text?: string;
-    body_html?: string;
-    attachments?: AttachmentMeta[];
-    in_reply_to?: string;
-    references?: string[];
-    message_id?: string;
+  body_text?: string;
+  body_html?: string;
+  attachments?: AttachmentMeta[];
+  in_reply_to?: string;
+  references?: string[];
+  message_id?: string;
 }
 export interface OutgoingMessage {
-    to: Address[];
-    cc?: Address[];
-    bcc?: Address[];
-    subject: string;
-    body_text?: string;
-    body_html?: string;
-    in_reply_to?: string;
-    references?: string[];
+  to: Address[];
+  cc?: Address[];
+  bcc?: Address[];
+  subject: string;
+  body_text?: string;
+  body_html?: string;
+  in_reply_to?: string;
+  references?: string[];
 }
 export interface LoginRequest {
-    email: string;
-    password: string;
-    imap_host: string;
-    imap_port: number;
-    imap_secure: boolean;
-    smtp_host: string;
-    smtp_port: number;
-    smtp_secure: boolean;
+  email: string;
+  password: string;
+  imap_host: string;
+  imap_port: number;
+  imap_secure: boolean;
+  smtp_host: string;
+  smtp_port: number;
+  smtp_secure: boolean;
 }
 export interface LoginResponse {
-    token: string;
-    expires_at: string;
-    subject: string;
-    session_id: string;
+  token: string;
+  expires_at: string;
+  subject: string;
+  session_id: string;
 }
 export interface MailboxListResponse {
-    mailboxes: Mailbox[];
+  mailboxes: Mailbox[];
 }
 export interface MessageListResponse {
-    messages: Envelope[];
-    next_before?: number;
-    total?: number;
-    uidvalidity?: number;
+  messages: Envelope[];
+  next_before?: number;
+  total?: number;
+  uidvalidity?: number;
 }
 export interface FlagUpdate {
-    uid: number;
-    flags: string[];
+  uid: number;
+  flags: string[];
 }
 export interface MailboxDelta {
-    uidvalidity: number;
-    total: number;
-    resync: boolean;
-    added: Envelope[] | null;
-    flags: FlagUpdate[] | null;
-    removed: number[] | null;
+  uidvalidity: number;
+  total: number;
+  resync: boolean;
+  added: Envelope[] | null;
+  flags: FlagUpdate[] | null;
+  removed: number[] | null;
 }
 export interface APIErrorBody {
-    code: string;
-    error: string;
+  code: string;
+  error: string;
 }
-
 ```
 
 ### File: `nonview/cache/db.ts`
@@ -1330,66 +1378,93 @@ export interface APIErrorBody {
 import Dexie, { type Table } from "dexie";
 import type { Thread, ThreadMessage } from "../core/DataContext";
 export interface CachedThread extends Thread {
-    key: string;
-    account: string;
-    role: string;
-    cachedAt: number;
+  key: string;
+  account: string;
+  role: string;
+  cachedAt: number;
 }
 export interface CachedBody {
-    key: string;
-    account: string;
-    threadId: string;
-    message: ThreadMessage;
-    cachedAt: number;
+  key: string;
+  account: string;
+  threadId: string;
+  message: ThreadMessage;
+  cachedAt: number;
 }
 export interface SyncMeta {
-    key: string;
-    account: string;
-    role: string;
-    uidvalidity: number;
-    updatedAt: number;
+  key: string;
+  account: string;
+  role: string;
+  uidvalidity: number;
+  updatedAt: number;
 }
 class QuicksilverCache extends Dexie {
-    threads!: Table<CachedThread, string>;
-    bodies!: Table<CachedBody, string>;
-    syncMeta!: Table<SyncMeta, string>;
-    constructor(){}
+  threads!: Table<CachedThread, string>;
+  bodies!: Table<CachedBody, string>;
+  syncMeta!: Table<SyncMeta, string>;
+  constructor() {}
 }
 export const db = new QuicksilverCache();
 function threadKey(account: string, threadId: string): string {
-    '/* "v2 adds per-folder sync state for delta sync. Dexie carries existing" */';
+  '/* "v2 adds per-folder sync state for delta sync. Dexie carries existing" */';
 }
-export async function readThreads(account: string, role: string): Promise<Thread[]> {
-    '/* "---- Threads (mailbox-list rows) -------------------------------------------" */';
+export async function readThreads(
+  account: string,
+  role: string,
+): Promise<Thread[]> {
+  '/* "---- Threads (mailbox-list rows) -------------------------------------------" */';
 }
-export async function writeThreads(account: string, role: string, threads: Thread[]): Promise<void> {
-    '/* "Replace the cached contents of one folder with a fresh network result. We" */';
+export async function writeThreads(
+  account: string,
+  role: string,
+  threads: Thread[],
+): Promise<void> {
+  '/* "Replace the cached contents of one folder with a fresh network result. We" */';
 }
-export async function removeThread(account: string, threadId: string): Promise<void> {
-    '/* "Remove a single thread from the cache (used by optimistic delete)." */';
+export async function removeThread(
+  account: string,
+  threadId: string,
+): Promise<void> {
+  '/* "Remove a single thread from the cache (used by optimistic delete)." */';
 }
-export async function patchThread(account: string, threadId: string, patch: Partial<Thread>): Promise<void> {
-    '/* "Patch a single cached thread in place (used by optimistic mark-as-read)." */';
+export async function patchThread(
+  account: string,
+  threadId: string,
+  patch: Partial<Thread>,
+): Promise<void> {
+  '/* "Patch a single cached thread in place (used by optimistic mark-as-read)." */';
 }
-export async function readBody(account: string, threadId: string): Promise<ThreadMessage | null> {
-    '/* "---- Message bodies --------------------------------------------------------" */';
+export async function readBody(
+  account: string,
+  threadId: string,
+): Promise<ThreadMessage | null> {
+  '/* "---- Message bodies --------------------------------------------------------" */';
 }
-export async function writeBody(account: string, threadId: string, message: ThreadMessage): Promise<void> {
-    '/* "---- Message bodies --------------------------------------------------------" */';
+export async function writeBody(
+  account: string,
+  threadId: string,
+  message: ThreadMessage,
+): Promise<void> {
+  '/* "---- Message bodies --------------------------------------------------------" */';
 }
-export async function readUidValidity(account: string, role: string): Promise<number> {
-    '/* "---- Sync state ------------------------------------------------------------" */';
+export async function readUidValidity(
+  account: string,
+  role: string,
+): Promise<number> {
+  '/* "---- Sync state ------------------------------------------------------------" */';
 }
-export async function writeUidValidity(account: string, role: string, uidvalidity: number): Promise<void> {
-    '/* "Persist the UIDVALIDITY observed for one folder." */';
+export async function writeUidValidity(
+  account: string,
+  role: string,
+  uidvalidity: number,
+): Promise<void> {
+  '/* "Persist the UIDVALIDITY observed for one folder." */';
 }
 export async function clearAccount(account: string): Promise<void> {
-    '/* "Drop everything for one account (e.g. on logout). Leaves other accounts\'" */';
+  '/* "Drop everything for one account (e.g. on logout). Leaves other accounts\'" */';
 }
 function stripCacheFields(row: CachedThread): Thread {
-    '/* "ignore" */';
+  '/* "ignore" */';
 }
-
 ```
 
 ### File: `nonview/cons/VERSION.ts`
@@ -1398,11 +1473,10 @@ function stripCacheFields(row: CachedThread): Thread {
 export const DATETIME_STR = "2026-02-05 15:45";
 export const VERSION_DATETIME = new Date(DATETIME_STR);
 const VERSION = {
-    DATETIME_STR,
-    VERSION_DATETIME
+  DATETIME_STR,
+  VERSION_DATETIME,
 };
 export default VERSION;
-
 ```
 
 ### File: `nonview/core/AccountContext.tsx`
@@ -1701,99 +1775,120 @@ export default DataContext;
 ```typescript
 import type { LoginRequest } from "../api/types";
 export interface LinkedAccount {
-    id: string;
-    email: string;
-    name: string;
-    emailServiceProvider?: string;
-    imapHost: string;
-    imapPort: number;
-    imapSecure: boolean;
-    smtpHost: string;
-    smtpPort: number;
-    smtpSecure: boolean;
+  id: string;
+  email: string;
+  name: string;
+  emailServiceProvider?: string;
+  imapHost: string;
+  imapPort: number;
+  imapSecure: boolean;
+  smtpHost: string;
+  smtpPort: number;
+  smtpSecure: boolean;
 }
 export interface AccountSession {
-    accountId: string;
-    token: string;
-    expiresAt: string;
+  accountId: string;
+  token: string;
+  expiresAt: string;
 }
 export interface RegistrationData extends Omit<LinkedAccount, "id"> {
-    emailPassword: string;
+  emailPassword: string;
 }
-export function toLoginRequest(account: Pick<LinkedAccount, "email" | "imapHost" | "imapPort" | "imapSecure" | "smtpHost" | "smtpPort" | "smtpSecure">, password: string): LoginRequest {
-    '/* "Shared by AuthContext.register (from RegistrationData) and" */';
+export function toLoginRequest(
+  account: Pick<
+    LinkedAccount,
+    | "email"
+    | "imapHost"
+    | "imapPort"
+    | "imapSecure"
+    | "smtpHost"
+    | "smtpPort"
+    | "smtpSecure"
+  >,
+  password: string,
+): LoginRequest {
+  '/* "Shared by AuthContext.register (from RegistrationData) and" */';
 }
 const STORAGE_ACCOUNTS = "quicksilver_accounts";
 const STORAGE_SESSIONS = "quicksilver_sessions";
 function readList<T>(key: string): T[] {
-    '/* "A storage read must never break the app — fall back to an empty list." */';
+  '/* "A storage read must never break the app — fall back to an empty list." */';
 }
 function writeList<T>(key: string, list: T[]): void {
-    '/* "---- Accounts ----" */';
+  '/* "---- Accounts ----" */';
 }
 export function getAccounts(): LinkedAccount[] {
-    '/* "---- Accounts ----" */';
+  '/* "---- Accounts ----" */';
 }
 export function getAccount(id: string): LinkedAccount | null {
-    '/* "---- Accounts ----" */';
+  '/* "---- Accounts ----" */';
 }
 export function saveAccount(account: LinkedAccount): void {
-    '/* "---- Accounts ----" */';
+  '/* "---- Accounts ----" */';
 }
-export function updateAccount(id: string, updates: Partial<LinkedAccount>): LinkedAccount | null {
-    '/* "Executes logic for function updateAccount" */';
+export function updateAccount(
+  id: string,
+  updates: Partial<LinkedAccount>,
+): LinkedAccount | null {
+  '/* "Executes logic for function updateAccount" */';
 }
 export function removeAccountFromStorage(id: string): void {
-    '/* "---- Sessions ----" */';
+  '/* "---- Sessions ----" */';
 }
 export function getSessions(): AccountSession[] {
-    '/* "---- Sessions ----" */';
+  '/* "---- Sessions ----" */';
 }
 export function getSession(accountId: string): AccountSession | null {
-    '/* "---- Sessions ----" */';
+  '/* "---- Sessions ----" */';
 }
 export function saveSession(session: AccountSession): void {
-    '/* "---- Sessions ----" */';
+  '/* "---- Sessions ----" */';
 }
-export function updateSession(accountId: string, updates: Partial<AccountSession>): AccountSession | null {
-    '/* "Executes logic for function updateSession" */';
+export function updateSession(
+  accountId: string,
+  updates: Partial<AccountSession>,
+): AccountSession | null {
+  '/* "Executes logic for function updateSession" */';
 }
 export function removeSession(accountId: string): void {
-    '/* "Executes logic for function removeSession" */';
+  '/* "Executes logic for function removeSession" */';
 }
-
 ```
 
 ### File: `nonview/core/messageParser.ts`
 
 ```typescript
-import type { ParseRequest, ParseResponse } from "../workers/messageParser.worker";
+import type {
+  ParseRequest,
+  ParseResponse,
+} from "../workers/messageParser.worker";
 function stripHTML(s: string): string {
-    '/* "Fallback stripper, identical to the one inside the worker. Used when no worker" */';
+  '/* "Fallback stripper, identical to the one inside the worker. Used when no worker" */';
 }
 function fallback(bodyText?: string, bodyHtml?: string): string {
-    '/* "Fallback stripper, identical to the one inside the worker. Used when no worker" */';
+  '/* "Fallback stripper, identical to the one inside the worker. Used when no worker" */';
 }
 let worker: Worker | null = null;
 let workerBroken = false;
 let seq = 0;
 const pending = new Map<number, (content: string) => void>();
 function ensureWorker(): Worker | null {
-    '/* "Executes logic for function ensureWorker" */';
+  '/* "Executes logic for function ensureWorker" */';
 }
-export function parseBody(bodyText?: string, bodyHtml?: string): Promise<string> {
-    '/* "Derive the plain-text representation of a message body off the main thread." */';
+export function parseBody(
+  bodyText?: string,
+  bodyHtml?: string,
+): Promise<string> {
+  '/* "Derive the plain-text representation of a message body off the main thread." */';
 }
-
 ```
 
 ### File: `nonview/core/openAccountInNewTab.ts`
 
 ```typescript
 export function openAccountInNewTab(accountId: string): void {
-    '/* "Opens or focuses a browser tab when switching to a differnt account." */';
+  '/* "Opens or focuses a browser tab when switching to a differnt account." */';
 }
-
 ```
 
 ### File: `nonview/core/replyContext.ts`
@@ -1804,51 +1899,62 @@ import { escapeHtml, plainTextToHtml } from "../email/plainText";
 import type { Thread, ThreadMessage } from "./DataContext";
 export type ReplyMode = "reply" | "replyAll" | "forward";
 export interface ComposeInitial {
-    to?: Address[];
-    cc?: Address[];
-    subject?: string;
-    body?: string;
+  to?: Address[];
+  cc?: Address[];
+  subject?: string;
+  body?: string;
 }
 export interface ThreadContext {
-    inReplyTo?: string;
-    references?: string[];
+  inReplyTo?: string;
+  references?: string[];
 }
 export interface QuotedOriginal {
-    text: string;
-    html: string;
+  text: string;
+  html: string;
 }
 export interface ReplyContext {
-    initial: ComposeInitial;
-    threadContext: ThreadContext;
-    quote?: QuotedOriginal;
-    title: string;
-    sendLabel: string;
+  initial: ComposeInitial;
+  threadContext: ThreadContext;
+  quote?: QuotedOriginal;
+  title: string;
+  sendLabel: string;
 }
-const stripPrefix = (subject: string, re: RegExp): string =>subject.replace(re, "").trim();
-const withPrefix = (subject: string, prefix: "Re" | "Fwd"): string =>{
-    '/* "Executes logic for function withPrefix" */';
+const stripPrefix = (subject: string, re: RegExp): string =>
+  subject.replace(re, "").trim();
+const withPrefix = (subject: string, prefix: "Re" | "Fwd"): string => {
+  '/* "Executes logic for function withPrefix" */';
 };
-const asMessageId = (id?: string): string | undefined =>id && !id.startsWith("msg-") && !id.startsWith("local-") ? id : undefined;
-const fmtDate = (ts?: string): string =>ts ? new Date(ts).toLocaleString() : "";
+const asMessageId = (id?: string): string | undefined =>
+  id && !id.startsWith("msg-") && !id.startsWith("local-") ? id : undefined;
+const fmtDate = (ts?: string): string =>
+  ts ? new Date(ts).toLocaleString() : "";
 const attributionStyle = 'style="margin:16px 0 8px;color:#555;font-size:13px;"';
-const quoteBoxStyle = 'style="margin:0;padding:0 0 0 12px;border-left:3px solid #ccc;"';
-const replyQuote = (msg: ThreadMessage): QuotedOriginal =>{
-    '/* "Executes logic for function replyQuote" */';
+const quoteBoxStyle =
+  'style="margin:0;padding:0 0 0 12px;border-left:3px solid #ccc;"';
+const replyQuote = (msg: ThreadMessage): QuotedOriginal => {
+  '/* "Executes logic for function replyQuote" */';
 };
-const forwardQuote = (msg: ThreadMessage, subject: string): QuotedOriginal =>{
-    '/* "Executes logic for function forwardQuote" */';
+const forwardQuote = (msg: ThreadMessage, subject: string): QuotedOriginal => {
+  '/* "Executes logic for function forwardQuote" */';
 };
-export function buildReplyContext(mode: ReplyMode, thread: Thread, messages: ThreadMessage[], currentUserEmail?: string): ReplyContext {
-    '/* "Executes logic for function buildReplyContext" */';
+export function buildReplyContext(
+  mode: ReplyMode,
+  thread: Thread,
+  messages: ThreadMessage[],
+  currentUserEmail?: string,
+): ReplyContext {
+  '/* "Executes logic for function buildReplyContext" */';
 }
-
 ```
 
 ### File: `nonview/core/vtName.ts`
 
 ```typescript
-export const vtThreadName = (id: string): string =>"quicksilver_vt_" + Array.from(id, (ch)=>/[a-zA-Z0-9]/.test(ch) ? ch : `_${ch.codePointAt(0)?.toString(36)}_`).join("");
-
+export const vtThreadName = (id: string): string =>
+  "quicksilver_vt_" +
+  Array.from(id, (ch) =>
+    /[a-zA-Z0-9]/.test(ch) ? ch : `_${ch.codePointAt(0)?.toString(36)}_`,
+  ).join("");
 ```
 
 ### File: `nonview/email/htmlKind.ts`
@@ -1856,31 +1962,34 @@ export const vtThreadName = (id: string): string =>"quicksilver_vt_" + Array.fro
 ```typescript
 const RICH = /<(img|table|button|hr|h[1-6])\b/i;
 const CHROME = /max-width:\s*600px|linear-gradient\(/i;
-export const isRichHtml = (html?: string): boolean =>!!html && (RICH.test(html) || CHROME.test(html));
-
+export const isRichHtml = (html?: string): boolean =>
+  !!html && (RICH.test(html) || CHROME.test(html));
 ```
 
 ### File: `nonview/email/plainText.ts`
 
 ```typescript
-const FONT = 'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;' + "font-size:15px;line-height:1.6;color:#1a1a1a;";
+const FONT =
+  'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;' +
+  "font-size:15px;line-height:1.6;color:#1a1a1a;";
 export function escapeHtml(s: string): string {
-    '/* "Helpers for turning plain-text compose input into a formatted HTML email part." */';
+  '/* "Helpers for turning plain-text compose input into a formatted HTML email part." */';
 }
 export function plainTextToHtml(text: string): string {
-    '/* "Converts plain text to a styled HTML fragment. Consecutive lines starting" */';
+  '/* "Converts plain text to a styled HTML fragment. Consecutive lines starting" */';
 }
-
 ```
 
 ### File: `nonview/email/quotedText.ts`
 
 ```typescript
 export function stripQuotedText(text: string): string {
-    const isBoundary = (l: string)=>/^\s*On .+ wrote:\s*$/.test(l) || /^\s*-{2,}\s*Forwarded message\s*-{2,}/i.test(l) || /^\s*>/.test(l);
-    '/* "Strips the quoted-original trail that replyContext.ts appends to a sent" */';
+  const isBoundary = (l: string) =>
+    /^\s*On .+ wrote:\s*$/.test(l) ||
+    /^\s*-{2,}\s*Forwarded message\s*-{2,}/i.test(l) ||
+    /^\s*>/.test(l);
+  ('/* "Strips the quoted-original trail that replyContext.ts appends to a sent" */');
 }
-
 ```
 
 ### File: `nonview/email/renderTemplate.ts`
@@ -1890,18 +1999,20 @@ import React from "react";
 import { render } from "react-email";
 import { getTemplate, type TemplateValues } from "./templates";
 export interface RenderedEmail {
-    html: string;
-    text: string;
+  html: string;
+  text: string;
 }
-export async function renderTemplate(templateId: string, values: TemplateValues): Promise<RenderedEmail> {
-    '/* "Thin wrapper around react-email\'s `render()` for turning a selected template" */';
+export async function renderTemplate(
+  templateId: string,
+  values: TemplateValues,
+): Promise<RenderedEmail> {
+  '/* "Thin wrapper around react-email\'s `render()` for turning a selected template" */';
 }
-
 ```
 
 ### File: `nonview/email/templates.tsx`
 
-```typescript
+````typescript
 import type React from "react";
 import { Body, Button, Column, Container, Head, Heading, Hr, Html, Img, Link, Markdown, Preview, Row, Section, Text } from "react-email";
 const BRAND = {
@@ -3242,32 +3353,31 @@ export const defaultValues = (t: EmailTemplate): TemplateValues =>t.fields.reduc
         '/* "Executes logic for function defaultValues" */';
     }, {});
 
-```
+````
 
 ### File: `nonview/workers/messageParser.worker.ts`
 
 ```typescript
 export interface ParseRequest {
-    id: number;
-    bodyText?: string;
-    bodyHtml?: string;
+  id: number;
+  bodyText?: string;
+  bodyHtml?: string;
 }
 export interface ParseResponse {
-    id: number;
-    content: string;
+  id: number;
+  content: string;
 }
 function stripHTML(s: string): string {
-    '/* "Lightweight HTML→text stripper for the plain-text fallback. Not a sanitiser —" */';
+  '/* "Lightweight HTML→text stripper for the plain-text fallback. Not a sanitiser —" */';
 }
 interface WorkerCtx {
-    onmessage: ((e: MessageEvent<ParseRequest>) => void) | null;
-    postMessage(message: ParseResponse): void;
+  onmessage: ((e: MessageEvent<ParseRequest>) => void) | null;
+  postMessage(message: ParseResponse): void;
 }
 const ctx = self as unknown as WorkerCtx;
-ctx.onmessage = (e: MessageEvent<ParseRequest>)=>{
-    '/* "Executes logic for function anonymous_arrow" */';
+ctx.onmessage = (e: MessageEvent<ParseRequest>) => {
+  '/* "Executes logic for function anonymous_arrow" */';
 };
-
 ```
 
 ### File: `theme.ts`
@@ -3275,222 +3385,211 @@ ctx.onmessage = (e: MessageEvent<ParseRequest>)=>{
 ```typescript
 import { createTheme } from "@mui/material";
 const theme = createTheme({
-    cssVariables: {
-        colorSchemeSelector: "data"
+  cssVariables: {
+    colorSchemeSelector: "data",
+  },
+  colorSchemes: {
+    light: {
+      palette: {
+        primary: {
+          main: "#00696F",
+          light: "#00DBE7",
+          dark: "#004F54",
+          contrastText: "#FFFFFF",
+        },
+        secondary: {
+          main: "#496366",
+          light: "#CCE8EB",
+          dark: "#324B4E",
+          contrastText: "#FFFFFF",
+        },
+        success: {
+          main: "#008A5E",
+        },
+        warning: {
+          main: "#705D00",
+        },
+        info: {
+          main: "#00DBE7",
+        },
+        error: {
+          main: "#BA1A1A",
+        },
+        background: {
+          default: "#F7F9FB",
+          paper: "#FFFFFF",
+        },
+        text: {
+          primary: "#191C1E",
+          secondary: "#3A494B",
+        },
+        divider: "rgba(106, 122, 123, 0.25)",
+        action: {
+          hover: "rgba(0, 242, 255, 0.05)",
+          selected: "rgba(0, 242, 255, 0.18)",
+        },
+      },
     },
-    colorSchemes: {
-        light: {
-            palette: {
-                primary: {
-                    main: "#00696F",
-                    light: "#00DBE7",
-                    dark: "#004F54",
-                    contrastText: "#FFFFFF"
-                },
-                secondary: {
-                    main: "#496366",
-                    light: "#CCE8EB",
-                    dark: "#324B4E",
-                    contrastText: "#FFFFFF"
-                },
-                success: {
-                    main: "#008A5E"
-                },
-                warning: {
-                    main: "#705D00"
-                },
-                info: {
-                    main: "#00DBE7"
-                },
-                error: {
-                    main: "#BA1A1A"
-                },
-                background: {
-                    default: "#F7F9FB",
-                    paper: "#FFFFFF"
-                },
-                text: {
-                    primary: "#191C1E",
-                    secondary: "#3A494B"
-                },
-                divider: "rgba(106, 122, 123, 0.25)",
-                action: {
-                    hover: "rgba(0, 242, 255, 0.05)",
-                    selected: "rgba(0, 242, 255, 0.18)"
-                }
-            }
+    dark: {
+      palette: {
+        primary: {
+          main: "#00F2FF",
+          light: "#B2F5FF",
+          dark: "#00B8C4",
+          contrastText: "#00373A",
         },
-        dark: {
-            palette: {
-                primary: {
-                    main: "#00F2FF",
-                    light: "#B2F5FF",
-                    dark: "#00B8C4",
-                    contrastText: "#00373A"
-                },
-                secondary: {
-                    main: "#91D3CB",
-                    light: "#ACEFE8",
-                    dark: "#00524D",
-                    contrastText: "#00201E"
-                },
-                success: {
-                    main: "#91D3CB"
-                },
-                warning: {
-                    main: "#FFBE29"
-                },
-                info: {
-                    main: "#FFBE29"
-                },
-                error: {
-                    main: "#FFB4AB"
-                },
-                background: {
-                    default: "#0E0E0F",
-                    paper: "#131314"
-                },
-                text: {
-                    primary: "#E1E3E3",
-                    secondary: "#C1C8C8"
-                },
-                divider: "rgba(255, 255, 255, 0.08)",
-                action: {
-                    hover: "rgba(255, 255, 255, 0.05)",
-                    selected: "rgba(255, 255, 255, 0.08)"
-                }
-            }
-        }
+        secondary: {
+          main: "#91D3CB",
+          light: "#ACEFE8",
+          dark: "#00524D",
+          contrastText: "#00201E",
+        },
+        success: {
+          main: "#91D3CB",
+        },
+        warning: {
+          main: "#FFBE29",
+        },
+        info: {
+          main: "#FFBE29",
+        },
+        error: {
+          main: "#FFB4AB",
+        },
+        background: {
+          default: "#0E0E0F",
+          paper: "#131314",
+        },
+        text: {
+          primary: "#E1E3E3",
+          secondary: "#C1C8C8",
+        },
+        divider: "rgba(255, 255, 255, 0.08)",
+        action: {
+          hover: "rgba(255, 255, 255, 0.05)",
+          selected: "rgba(255, 255, 255, 0.08)",
+        },
+      },
     },
-    typography: {
-        fontFamily: [
-            '"Geist"',
-            '"Inter"',
-            "-apple-system",
-            "BlinkMacSystemFont",
-            '"Segoe UI"',
-            "Roboto",
-            '"Helvetica Neue"',
-            "Arial",
-            "sans-serif"
-        ].join(","),
-        h6: {
-            fontWeight: 700,
-            letterSpacing: "-0.01em"
-        },
-        subtitle1: {
-            fontWeight: 600
-        },
-        subtitle2: {
-            fontWeight: 600
-        },
-        button: {
-            textTransform: "none",
-            fontWeight: 600
-        },
-        caption: {
-            fontWeight: 500,
-            letterSpacing: "0.01em"
-        }
+  },
+  typography: {
+    fontFamily: [
+      '"Geist"',
+      '"Inter"',
+      "-apple-system",
+      "BlinkMacSystemFont",
+      '"Segoe UI"',
+      "Roboto",
+      '"Helvetica Neue"',
+      "Arial",
+      "sans-serif",
+    ].join(","),
+    h6: {
+      fontWeight: 700,
+      letterSpacing: "-0.01em",
     },
-    shape: {
-        borderRadius: 8
+    subtitle1: {
+      fontWeight: 600,
     },
-    components: {
-        MuiButton: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 8,
-                    boxShadow: "none"
-                }
-            }
+    subtitle2: {
+      fontWeight: 600,
+    },
+    button: {
+      textTransform: "none",
+      fontWeight: 600,
+    },
+    caption: {
+      fontWeight: 500,
+      letterSpacing: "0.01em",
+    },
+  },
+  shape: {
+    borderRadius: 8,
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          boxShadow: "none",
         },
-        MuiPaper: {
-            styleOverrides: {
-                root: {
-                    backgroundImage: "none"
-                }
-            }
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: "none",
         },
-        MuiDialog: {
-            styleOverrides: {
-                paper: {
-                    borderRadius: 16
-                }
-            }
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 16,
         },
-        MuiTooltip: {
-            styleOverrides: {
-                tooltip: {
-                    borderRadius: 8,
-                    fontWeight: 500
-                }
-            }
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          borderRadius: 8,
+          fontWeight: 500,
         },
-        MuiAvatar: {
-            styleOverrides: {
-                root: {
-                    fontWeight: 600
-                }
-            }
+      },
+    },
+    MuiAvatar: {
+      styleOverrides: {
+        root: {
+          fontWeight: 600,
         },
-        MuiFab: {
-            styleOverrides: {
-                root: {
-                    boxShadow: "0 0 20px rgba(0, 242, 255, 0.3)"
-                }
-            }
+      },
+    },
+    MuiFab: {
+      styleOverrides: {
+        root: {
+          boxShadow: "0 0 20px rgba(0, 242, 255, 0.3)",
         },
-        MuiSnackbarContent: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 12
-                }
-            }
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
         },
-        MuiAlert: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 12
-                }
-            }
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
         },
-        MuiSkeleton: {
-            styleOverrides: {
-                rectangular: {
-                    borderRadius: 12
-                }
-            }
-        }
-    }
+      },
+    },
+    MuiSkeleton: {
+      styleOverrides: {
+        rectangular: {
+          borderRadius: 12,
+        },
+      },
+    },
+  },
 });
 export default theme;
-
 ```
 
 ### File: `view/_constants/avatarUtils.ts`
 
 ```typescript
-export const getInitials = (name)=>{
-    '/* "Executes logic for function getInitials" */';
+export const getInitials = (name) => {
+  '/* "Executes logic for function getInitials" */';
 };
-const AVATAR_HUES = [
-    175,
-    190,
-    205,
-    220,
-    240,
-    260,
-    285,
-    160
-];
-export const getAvatarColor = (name)=>{
-    '/* "Executes logic for function getAvatarColor" */';
+const AVATAR_HUES = [175, 190, 205, 220, 240, 260, 285, 160];
+export const getAvatarColor = (name) => {
+  '/* "Executes logic for function getAvatarColor" */';
 };
-export const getAvatarSize = (size = "medium")=>{
-    '/* "Executes logic for function getAvatarSize" */';
+export const getAvatarSize = (size = "medium") => {
+  '/* "Executes logic for function getAvatarSize" */';
 };
-
 ```
 
 ### File: `view/atoms/AttachmentInfo.tsx`
@@ -5358,10 +5457,9 @@ import { Box, CircularProgress } from "@mui/material";
 import { Navigate } from "react-router";
 import { useAccount } from "../../nonview/core/AccountContext";
 function ProtectedRoute({ children }) {
-    '/* "Show loading spinner while checking authentication" */';
+  '/* "Show loading spinner while checking authentication" */';
 }
 export default ProtectedRoute;
-
 ```
 
 ### File: `view/moles/RecipientInput.tsx`
@@ -7036,7 +7134,6 @@ export default ThreadPage;
 ### File: `vite-env.d.ts`
 
 ```typescript
-
 ```
 
 ### File: `RootLayout.tsx`
@@ -7137,86 +7234,96 @@ export function RootErrorBoundary() {
 
 ```typescript
 import { createBrowserRouter, replace, type RouteObject } from "react-router";
-import { ProtectedLayout, RootErrorBoundary, RootLayout, RouteFallback } from "./RootLayout";
+import {
+  ProtectedLayout,
+  RootErrorBoundary,
+  RootLayout,
+  RouteFallback,
+} from "./RootLayout";
 const LEGACY_MAILBOX_ALIASES = [
-    "inbox",
-    "sent",
-    "drafts",
-    "trash",
-    "conversations"
+  "inbox",
+  "sent",
+  "drafts",
+  "trash",
+  "conversations",
 ] as const;
 const routes: RouteObject[] = [
-    {
-        Component: RootLayout,
-        ErrorBoundary: RootErrorBoundary,
-        HydrateFallback: RouteFallback,
+  {
+    Component: RootLayout,
+    ErrorBoundary: RootErrorBoundary,
+    HydrateFallback: RouteFallback,
+    children: [
+      {
+        path: "login",
+        lazy: {
+          Component: async () =>
+            (await import("./view/pages/LoginPage")).default,
+        },
+      },
+      {
+        path: "register",
+        lazy: {
+          Component: async () =>
+            (await import("./view/pages/RegisterPage")).default,
+        },
+      },
+      {
+        path: "forgot-password",
+        lazy: {
+          Component: async () =>
+            (await import("./view/pages/ForgotPasswordPage")).default,
+        },
+      },
+      {
+        Component: ProtectedLayout,
         children: [
-            {
-                path: "login",
-                lazy: {
-                    Component: async ()=>(await import("./view/pages/LoginPage")).default
-                }
+          {
+            path: "/",
+            lazy: {
+              Component: async () =>
+                (await import("./view/pages/MailPage")).default,
             },
-            {
-                path: "register",
+            children: [
+              {
+                path: "thread/:threadId",
                 lazy: {
-                    Component: async ()=>(await import("./view/pages/RegisterPage")).default
-                }
+                  Component: async () =>
+                    (await import("./view/pages/ThreadPage")).default,
+                },
+              },
+            ],
+          },
+          ...LEGACY_MAILBOX_ALIASES.map((path) => ({
+            path,
+            loader: () => replace("/"),
+          })),
+          {
+            path: "compose",
+            lazy: {
+              Component: async () =>
+                (await import("./view/pages/ComposePage")).default,
             },
-            {
-                path: "forgot-password",
-                lazy: {
-                    Component: async ()=>(await import("./view/pages/ForgotPasswordPage")).default
-                }
+          },
+          {
+            path: "profile",
+            lazy: {
+              Component: async () =>
+                (await import("./view/pages/ProfilePage")).default,
             },
-            {
-                Component: ProtectedLayout,
-                children: [
-                    {
-                        path: "/",
-                        lazy: {
-                            Component: async ()=>(await import("./view/pages/MailPage")).default
-                        },
-                        children: [
-                            {
-                                path: "thread/:threadId",
-                                lazy: {
-                                    Component: async ()=>(await import("./view/pages/ThreadPage")).default
-                                }
-                            }
-                        ]
-                    },
-                    ...LEGACY_MAILBOX_ALIASES.map((path)=>({
-                            path,
-                            loader: ()=>replace("/")
-                        })),
-                    {
-                        path: "compose",
-                        lazy: {
-                            Component: async ()=>(await import("./view/pages/ComposePage")).default
-                        }
-                    },
-                    {
-                        path: "profile",
-                        lazy: {
-                            Component: async ()=>(await import("./view/pages/ProfilePage")).default
-                        }
-                    }
-                ]
-            },
-            {
-                path: "*",
-                lazy: {
-                    Component: async ()=>(await import("./view/pages/NotFoundPage")).default
-                }
-            }
-        ]
-    }
+          },
+        ],
+      },
+      {
+        path: "*",
+        lazy: {
+          Component: async () =>
+            (await import("./view/pages/NotFoundPage")).default,
+        },
+      },
+    ],
+  },
 ];
 export const router = createBrowserRouter(routes, {
-    basename: "/quicksilver"
+  basename: "/quicksilver",
 });
-
 ```
-
-
