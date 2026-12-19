@@ -232,13 +232,19 @@ function MailPage() {
 
   const list = (
     <ThreadList
-      threads={filteredThreads}
+      threads={displayedThreads}
       loading={loading}
-      emptyMessage={hasQuery ? "No emails match your search" : "No emails yet"}
+      emptyMessage={deferQuery ? "No matching emails" : "No emails found"}
+      selectedThreadId={matchThread?.params.threadId ?? null}
+      page={page}
+      total={total}
+      pageSize={pageSize}
+      pageLoading={pageLoading}
+      onNext={() => nextPage("inbox")}
+      onPrev={() => prevPage("inbox")}
       onRefresh={refresh}
-      onPrefetch={(threadId) => prefetchThread(threadId, getThread(threadId))}
       live={realtimeConnected}
-      selectedThreadId={threadId}
+      onPrefetch={(threadId) => prefetchThread(threadId, getThread(threadId))}
     />
   );
 

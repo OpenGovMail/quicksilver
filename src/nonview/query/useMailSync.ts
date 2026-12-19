@@ -1,19 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useAccount } from "../core/AccountContext";
 import { type FolderRole, mailKeys } from "./keys";
-import { setSSEConnected } from "./mailQueries";
+import { resolveRoles } from "./mailHelpers";
+import {
+  getSSEConnected,
+  mailboxesQueryOptions,
+  setSSEConnected,
+  subscribeSSEConnected,
+} from "./mailQueries";
 
-export function useMailSync(inboxName?: string): {
-  realtimeConnected: boolean;
-} {
+export function useMailSync() {
   const queryClient = useQueryClient();
   const { activeAccount, isAuthenticated, apiClient } = useAccount();
-  const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated || !activeAccount || !inboxName) {
-      setConnected(false);
+    if (!isAuthenticated || !activeAccount) {
       setSSEConnected(false);
       return;
     }
@@ -23,49 +25,51 @@ export function useMailSync(inboxName?: string): {
 
     const scheduleInvalidate = (role: FolderRole | "all") => {
       if (timers.has(role)) return;
-      const id = window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
         timers.delete(role);
         const queryKey =
           role === "all"
             ? mailKeys.folders(accountId)
             : mailKeys.folderPage(accountId, role, 0);
         void queryClient.invalidateQueries({ queryKey });
-      }, 250); // Coalesce bursts of IMAP IDLE events
-      timers.set(role, id);
+      }, 250);
+      timers.set(role, timerId);
     };
 
     const es = new EventSource(apiClient.sseURL("/api/v1/events"));
 
     es.onopen = () => {
-      setConnected(true);
       setSSEConnected(true);
-      // Catch anything missed while disconnected!
       scheduleInvalidate("all");
     };
 
     es.onerror = () => {
-      setConnected(false);
       setSSEConnected(false);
     };
 
     es.addEventListener("changed", (e: MessageEvent) => {
-      // Map server mailbox name -> role using your existing role resolver
-      scheduleInvalidate("inbox");
+      try {
+        const payload = JSON.parse(e.data) as { mailbox?: string };
+        const mbs =
+          queryClient.getQueryData(mailboxesQueryOptions(accountId).queryKey) ??
+          [];
+        const roles = resolveRoles(mbs);
+        const matched = (Object.entries(roles) as [FolderRole, string][]).find(
+          ([, name]) => name === payload.mailbox,
+        )?.[0];
+        scheduleInvalidate(matched ?? "inbox");
+      } catch {
+        scheduleInvalidate("inbox");
+      }
     });
 
     return () => {
       es.close();
-      setConnected(false);
       setSSEConnected(false);
-      timers.forEach((id) => {
-        window.clearTimeout(id);
-      });
+      timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [isAuthenticated, activeAccount, apiClient, inboxName, queryClient]);
-
-  return { realtimeConnected: connected };
+  }, [isAuthenticated, activeAccount, apiClient, queryClient]);
 }
-
 
 export function useRealtimeConnected(): boolean {
   return useSyncExternalStore(

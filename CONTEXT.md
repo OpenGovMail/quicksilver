@@ -33,6 +33,18 @@
 │   │   ├── quotedText.ts
 │   │   ├── renderTemplate.ts
 │   │   └── templates.tsx
+│   ├── query/
+│   │   ├── keys.ts
+│   │   ├── loaders.ts
+│   │   ├── mailHelpers.ts
+│   │   ├── mailQueries.ts
+│   │   ├── queryClient.ts
+│   │   ├── sessionBridge.ts
+│   │   ├── useMailData.ts
+│   │   ├── useMailMutations.ts
+│   │   ├── useMailSync.ts
+│   │   ├── usePrefetchThread.ts
+│   │   └── useThreadMessages.ts
 │   ├── router/
 │   └── workers/
 │       └── messageParser.worker.ts
@@ -115,12 +127,15 @@ graph LR;
     App.tsx --> ./view/pages/ThreadPage;
     main.tsx --> ./routes;
     main.tsx --> ./theme;
+    main.tsx --> ./nonview/query/queryClient;
     nonview/api/client.ts --> ./types;
     nonview/api/endpoints.ts --> ./client;
-    nonview/cache/db.ts --> ../core/DataContext;
+    nonview/cache/db.ts --> ../query/mailHelpers;
     nonview/core/AccountContext.tsx --> ../api/client;
     nonview/core/AccountContext.tsx --> ../cache/db;
     nonview/core/AccountContext.tsx --> ./AuthContext;
+    nonview/core/AccountContext.tsx --> ../query/queryClient;
+    nonview/core/AccountContext.tsx --> ../query/keys;
     nonview/core/AuthContext.tsx --> ../api/client;
     nonview/core/AuthContext.tsx --> ../api/endpoints;
     nonview/core/AuthContext.tsx --> ../api/types;
@@ -129,8 +144,37 @@ graph LR;
     nonview/core/accountStorage.ts --> ../api/types;
     nonview/core/replyContext.ts --> ../api/types;
     nonview/core/replyContext.ts --> ../email/plainText;
-    nonview/core/replyContext.ts --> ./DataContext;
+    nonview/core/replyContext.ts --> ../query/mailHelpers;
     nonview/email/renderTemplate.ts --> ./templates;
+    nonview/query/queryClient.ts --> ../api/client;
+    nonview/query/mailQueries.ts --> ../api/types;
+    nonview/query/mailQueries.ts --> ../core/messageParser;
+    nonview/query/mailQueries.ts --> ./keys;
+    nonview/query/mailQueries.ts --> ./queryClient;
+    nonview/query/mailQueries.ts --> ./sessionBridge;
+    nonview/query/loaders.ts --> ../cache/db;
+    nonview/query/loaders.ts --> ./keys;
+    nonview/query/loaders.ts --> ./mailHelpers;
+    nonview/query/loaders.ts --> ./queryClient;
+    nonview/query/loaders.ts --> ./sessionBridge;
+    nonview/query/sessionBridge.ts --> ../api/client;
+    nonview/query/sessionBridge.ts --> ../core/accountStorage;
+    nonview/query/useMailSync.ts --> ../core/AccountContext;
+    nonview/query/useMailSync.ts --> ./keys;
+    nonview/query/useMailSync.ts --> ./mailHelpers;
+    nonview/query/useMailMutations.ts --> ../api/endpoints;
+    nonview/query/useMailMutations.ts --> ../cache/db;
+    nonview/query/useMailMutations.ts --> ./keys;
+    nonview/query/useMailMutations.ts --> ./mailQueries;
+    nonview/query/useMailMutations.ts --> ./sessionBridge;
+    nonview/query/mailHelpers.ts --> ./keys;
+    nonview/query/useThreadMessages.ts --> ./mailHelpers;
+    nonview/query/useThreadMessages.ts --> ./mailQueries;
+    nonview/query/usePrefetchThread.ts --> ../core/AccountContext;
+    nonview/query/usePrefetchThread.ts --> ./mailHelpers;
+    nonview/query/usePrefetchThread.ts --> ./mailQueries;
+    nonview/query/useMailData.ts --> ../core/AccountContext;
+    nonview/query/useMailData.ts --> ./keys;
     view/atoms/MessageMeta.tsx --> ./Timestamp;
     view/moles/AddAccountForm.tsx --> ../atoms/ErrorMessage;
     view/moles/AppLayout.tsx --> ./Header;
@@ -150,6 +194,8 @@ graph LR;
     view/moles/ComposePanel.tsx --> ./ComposeForm;
     view/moles/ComposePanel.tsx --> ./ComposeHeader;
     view/moles/ComposePanel.tsx --> ./RecipientInput;
+    view/moles/ComposePanel.tsx --> ../../nonview/core/AccountContext;
+    view/moles/ComposePanel.tsx --> ../../nonview/query/useMailData;
     view/moles/ComposeProvider.tsx --> ./ComposePanel;
     view/moles/Header.tsx --> ../../nonview/core/AccountContext;
     view/moles/Header.tsx --> ../_constants/avatarUtils;
@@ -192,24 +238,31 @@ graph LR;
     view/pages/MailPage.tsx --> ../moles/AppLayout;
     view/pages/MailPage.tsx --> ../moles/ComposeProvider;
     view/pages/MailPage.tsx --> ../moles/ThreadList;
+    view/pages/MailPage.tsx --> ../../nonview/query/useMailData;
+    view/pages/MailPage.tsx --> ../../nonview/query/usePrefetchThread;
+    view/pages/MailPage.tsx --> ../../nonview/query/useMailSync;
     view/pages/NotFoundPage.tsx --> ../atoms/EmptyState;
     view/pages/ProfilePage.tsx --> ../../nonview/core/AccountContext;
     view/pages/ProfilePage.tsx --> ../moles/AppLayout;
     view/pages/ProfilePage.tsx --> ../moles/ProfileForm;
     view/pages/ProfilePage.tsx --> ../moles/ProfileHeader;
     view/pages/RegisterPage.tsx --> ../../nonview/core/AccountContext;
+    view/pages/ThreadPage.tsx --> ../../nonview/core/AccountContext;
+    view/pages/ThreadPage.tsx --> ../../nonview/email/plainText;
+    view/pages/ThreadPage.tsx --> ../../nonview/query/mailHelpers;
+    view/pages/ThreadPage.tsx --> ../../nonview/query/useMailData;
+    view/pages/ThreadPage.tsx --> ../../nonview/query/useThreadMessages;
     view/pages/ThreadPage.tsx --> ../atoms/EmptyState;
     view/pages/ThreadPage.tsx --> ../moles/ReplyBar;
     view/pages/ThreadPage.tsx --> ../moles/ThreadHeader;
     view/pages/ThreadPage.tsx --> ../moles/ThreadView;
-    view/pages/ThreadPage.tsx --> ../../nonview/core/AccountContext;
-    view/pages/ThreadPage.tsx --> ../../nonview/core/DataContext;
-    view/pages/ThreadPage.tsx --> ../../nonview/email/plainText;
     RootLayout.tsx --> ./nonview/core/AccountContext;
     RootLayout.tsx --> ./nonview/core/AuthContext;
     RootLayout.tsx --> ./nonview/core/DataContext;
     RootLayout.tsx --> ./view/moles/ComposeProvider;
     RootLayout.tsx --> ./view/moles/ProtectedRoute;
+    RootLayout.tsx --> ./nonview/query/useMailSync;
+    routes.tsx --> ./nonview/query/loaders;
 ```
 
 ---
@@ -242,7 +295,7 @@ graph LR;
   - Manages state `sessions` via setter `setSessions`.
   - Manages state `activeAccountId` via setter `setActiveAccountId`.
   - Manages state `loading` via setter `setLoading`.
-- **Hooks**: Uses `useAuth, useState, useMemo, useRef, useEffect, useCallback` (Total Side-Effects: 2).
+- **Hooks**: Uses `useAuth, useState, useMemo, useRef, useEffect, useCallback` (Total Side-Effects: 3).
 - **Rendered JSX Tree**: `<Provider>`
 
 ### React Component Breakdown: `<AuthProvider>` 
@@ -596,7 +649,7 @@ graph LR;
   - `onSent` (type: `any`)
   - `onSavedDraft` (type: `any`)
 - **State**: Stateless component.
-- **Hooks**: Uses `useData, useForm, useWatch, useRef, useMemo` (Total Side-Effects: 0).
+- **Hooks**: Uses `useAccount, useMailboxData, useSendEmail, useSaveDraft, useForm, useWatch, useRef, useMemo` (Total Side-Effects: 0).
 - **Rendered JSX Tree**: `<Box>, <ComposeHeader>, <ComposeForm>, <AttachmentList>`
 
 ### React Component Breakdown: `<ComposeProvider>` 
@@ -861,7 +914,7 @@ graph LR;
   - Manages state `searchQuery` via setter `setSearchQuery`.
   - Manages state `sidebarWidth` via setter `setSidebarWidth`.
   - Manages state `resizingSidebar` via setter `setResizingSidebar`.
-- **Hooks**: Uses `useTheme, useMediaQuery, useMatch, useData, useCompose, useState, useDeferredValue, useRef, useEffect, useMiniSearch, useCallback, useMemo` (Total Side-Effects: 5).
+- **Hooks**: Uses `useTheme, useMediaQuery, useMatch, useMailboxData, usePrefetchThread, useCompose, useState, useDeferredValue, useRef, useRealtimeConnected, useEffect, useMiniSearch, useCallback, useMemo` (Total Side-Effects: 5).
 - **Rendered JSX Tree**: `<ThreadList>, <AppLayout>, <Box>, <Outlet>, <EmptyState>, <Fab>, <EditIcon>`
 
 ### React Component Breakdown: `<NotFoundPage>` 
@@ -891,17 +944,17 @@ graph LR;
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State Management**:
   - Manages state `heldThread` via setter `setHeldThread`.
-  - Manages state `messages` via setter `setMessages`.
   - Manages state `deletedMessages` via setter `setDeletedMessages`.
-  - Manages state `messagesLoading` via setter `setMessagesLoading`.
-  - Manages state `messagesError` via setter `setMessagesError`.
+  - Manages state `localMessages` via setter `setLocalMessages`.
+  - Manages state `archivedIds` via setter `setArchivedIds`.
+  - Manages state `restoredIds` via setter `setRestoredIds`.
+  - Manages state `purgedIds` via setter `setPurgedIds`.
   - Manages state `draftText` via setter `setDraftText`.
-  - Manages state `sending` via setter `setSending`.
   - Manages state `sendError` via setter `setSendError`.
   - Manages state `replyMode` via setter `setReplyMode`.
   - Manages state `toast` via setter `setToast`.
   - Manages state `actionError` via setter `setActionError`.
-- **Hooks**: Uses `useParams, useNavigate, useData, useAccount, useState, useEffect, useRef, useMemo, useHotkeys` (Total Side-Effects: 5).
+- **Hooks**: Uses `useParams, useNavigate, useAccount, useMailboxData, useState, useEffect, useMemo, useThreadMessages, useMarkThreadRead, useDeleteThread, useArchiveThread, useRestoreMessage, useDeleteMessagePermanently, useSendEmail, useRef, useHotkeys` (Total Side-Effects: 4).
 - **Rendered JSX Tree**: `<Box>, <CircularProgress>, <EmptyState>, <ThreadHeader>, <Alert>, <ThreadView>, <ReplyBar>, <Suspense>, <ComposeDialog>, <Snackbar>`
 
 ### React Component Breakdown: `<RouteFallback>` 
@@ -922,11 +975,16 @@ graph LR;
 - **Hooks**: Uses `useNavigation` (Total Side-Effects: 0).
 - **Rendered JSX Tree**: `<LinearProgress>`
 
+### React Component Breakdown: `<MailSyncBridge>` 
+
+- **Props**: Receives no explicit props (or uses `children` only).
+- **State**: Stateless component.
+- **Hooks**: Uses `useMailSync` (Total Side-Effects: 0).
 ### React Component Breakdown: `<RootLayout>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <DataProvider>, <ComposeProvider>, <NavigationProgress>, <Outlet>, <HotKeys>`
+- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <ComposeProvider>, <MailSyncBridge>, <NavigationProgress>, <Outlet>, <HotKeys>`
 
 ### React Component Breakdown: `<ProtectedLayout>` 
 
@@ -1079,12 +1137,18 @@ import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import { router } from "./routes";
 import theme from "./theme";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { queryClient } from "./nonview/query/queryClient";
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(<React.StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline/>
-      <RouterProvider router={router} useTransitions={true} onError={(error, info)=>{
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} useTransitions={true} onError={(error, info)=>{
     '/* "Executes logic for function anonymous_arrow" */';
 }}/>
+        {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false}/>}
+      </QueryClientProvider>
     </ThemeProvider>
   </React.StrictMode>);
 
@@ -1376,7 +1440,7 @@ export interface APIErrorBody {
 
 ```typescript
 import Dexie, { type Table } from "dexie";
-import type { Thread, ThreadMessage } from "../core/DataContext";
+import type { Thread, ThreadMessage } from "../query/mailHelpers";
 export interface CachedThread extends Thread {
   key: string;
   account: string;
@@ -1488,6 +1552,9 @@ import { APIClient, APIError, defaultBaseURL } from "../api/client";
 import { clearAccount } from "../cache/db";
 import { useAuth } from "./AuthContext";
 import { type AccountSession, getAccount, getAccounts, getSession, getSessions, type LinkedAccount, type RegistrationData, removeAccountFromStorage, removeSession, saveAccount, saveSession, toLoginRequest, updateAccount as updateAccountStorage } from "./accountStorage";
+import { clearClientForAccount, registerUnauthorizedHandler, clearAllClients } from "../query/sessionBridge";
+import { queryClient } from "../query/queryClient";
+import { mailKeys } from "../query/keys";
 interface AccountContextValue {
     accounts: LinkedAccount[];
     sessions: AccountSession[];
@@ -1518,6 +1585,9 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({ children })=>{
     }, [
         activeSession
     ]);
+    useEffect(()=>{
+        '/* "Executes logic for function AccountProvider" */';
+    }, []);
     useEffect(()=>{
         '/* "Executes logic for function AccountProvider" */';
     }, []);
@@ -1896,7 +1966,7 @@ export function openAccountInNewTab(accountId: string): void {
 ```typescript
 import type { Address } from "../api/types";
 import { escapeHtml, plainTextToHtml } from "../email/plainText";
-import type { Thread, ThreadMessage } from "./DataContext";
+import type { Thread, ThreadMessage } from "../query/mailHelpers";
 export type ReplyMode = "reply" | "replyAll" | "forward";
 export interface ComposeInitial {
   to?: Address[];
@@ -3380,6 +3450,489 @@ ctx.onmessage = (e: MessageEvent<ParseRequest>) => {
 };
 ```
 
+### File: `nonview/query/queryClient.ts`
+
+```typescript
+import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { APIError } from "../api/client";
+function shouldRetry(failureCount: number, error: unknown): boolean {
+  '/* "Executes logic for function shouldRetry" */';
+}
+export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      '/* "Executes logic for function queryClient" */';
+    },
+  }),
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
+      retry: shouldRetry,
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10_000),
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      retry: false,
+    },
+  },
+});
+```
+
+### File: `nonview/query/keys.ts`
+
+```typescript
+export type FolderRole = "inbox" | "sent" | "drafts" | "trash" | "archive";
+export const mailKeys = {
+  all: ["quicksilver"] as const,
+  account: (accountId: string) => [...mailKeys.all, accountId] as const,
+  mailboxes: (accountId: string) =>
+    [...mailKeys.account(accountId), "mailboxes"] as const,
+  folders: (accountId: string) =>
+    [...mailKeys.account(accountId), "folder"] as const,
+  folder: (accountId: string, role: FolderRole) =>
+    [...mailKeys.folders(accountId), role] as const,
+  folderPage: (accountId: string, role: FolderRole, page: number) =>
+    [
+      ...mailKeys.folder(accountId, role),
+      {
+        page,
+      },
+    ] as const,
+  messages: (accountId: string) =>
+    [...mailKeys.account(accountId), "message"] as const,
+  message: (accountId: string, sourceThreadId: string) =>
+    [...mailKeys.messages(accountId), sourceThreadId] as const,
+  attachments: (accountId: string) =>
+    [...mailKeys.account(accountId), "attachment"] as const,
+  attachment: (
+    accountId: string,
+    sourceThreadId: string,
+    attachmentId: string,
+  ) =>
+    [...mailKeys.attachments(accountId), sourceThreadId, attachmentId] as const,
+} as const;
+export const mutationKeys = {
+  threadAction: (accountId: string) =>
+    [...mailKeys.account(accountId), "thread-action"] as const,
+  sendEmail: (accountId: string) =>
+    [...mailKeys.account(accountId), "send"] as const,
+  saveDraft: (accountId: string) =>
+    [...mailKeys.account(accountId), "save-draft"] as const,
+} as const;
+```
+
+### File: `nonview/query/mailQueries.ts`
+
+```typescript
+import { queryOptions } from "@tanstack/react-query";
+import {
+  mailboxes as mailboxesAPI,
+  messages as messagesAPI,
+} from "../api/endpoints";
+import type { Mailbox } from "../api/types";
+import {
+  readBody,
+  readThreads,
+  readUidValidity,
+  writeBody,
+  writeThreads,
+  writeUidValidity,
+} from "../cache/db";
+import { parseBody } from "../core/messageParser";
+import { type FolderRole, mailKeys } from "./keys";
+import {
+  PAGE_SIZE,
+  type Thread,
+  type ThreadMessage,
+  applyDeltaToThreads,
+  envelopeToThread,
+  groupThreadsBySubject,
+  messageToThreadMessage,
+  parseThreadID,
+} from "./mailHelpers";
+import { queryClient } from "./queryClient";
+import { getClientForAccount } from "./sessionBridge";
+export interface FolderPageData {
+  threads: Thread[];
+  total: number;
+  uidvalidity: number;
+  nextBefore?: number;
+}
+let sseConnected = false;
+const sseListeners = new Set<() => void>();
+export const getSSEConnected = () => sseConnected;
+export const subscribeSSEConnected = (listener: () => void) => {
+  '/* "Executes logic for function subscribeSSEConnected" */';
+};
+export const setSSEConnected = (connected: boolean) => {
+  '/* "Executes logic for function setSSEConnected" */';
+};
+export const mailboxesQueryOptions = (accountId: string) =>
+  queryOptions({
+    queryKey: mailKeys.mailboxes(accountId),
+    queryFn: async ({ signal }): Promise<Mailbox[]> => {
+      '/* "Executes logic for function mailboxesQueryOptions" */';
+    },
+    staleTime: 10 * 60_000,
+    gcTime: 60 * 60_000,
+  });
+export const folderPageQueryOptions = (
+  accountId: string,
+  role: FolderRole,
+  mailboxName: string,
+  page: number,
+  before?: number,
+) =>
+  queryOptions({
+    queryKey: mailKeys.folderPage(accountId, role, page),
+    queryFn: async ({ signal }): Promise<FolderPageData> => {
+      '/* "Executes logic for function folderPageQueryOptions" */';
+    },
+    staleTime: Infinity,
+    refetchOnWindowFocus: () => !sseConnected,
+    placeholderData: (prev) => prev,
+  });
+export const messageBodyQueryOptions = (
+  accountId: string,
+  sourceThreadId: string,
+) =>
+  queryOptions({
+    queryKey: mailKeys.message(accountId, sourceThreadId),
+    queryFn: async ({ signal }): Promise<ThreadMessage> => {
+      '/* "Executes logic for function messageBodyQueryOptions" */';
+    },
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+  });
+export const attachmentQueryOptions = (
+  accountId: string,
+  sourceThreadId: string,
+  attachmentId: string,
+) =>
+  queryOptions({
+    queryKey: mailKeys.attachment(accountId, sourceThreadId, attachmentId),
+    queryFn: async ({ signal }): Promise<Blob> => {
+      '/* "Executes logic for function attachmentQueryOptions" */';
+    },
+    staleTime: Infinity,
+    gcTime: 10 * 60_000,
+  });
+export function findSourceThreadIdsInCache(
+  accountId: string,
+  threadId: string,
+): string[] {
+  '/* "Helper for loaders & hover prefetch: resolve all member IDs of a grouped thread from cache" */';
+}
+```
+
+### File: `nonview/query/loaders.ts`
+
+```typescript
+import { noop } from "@tanstack/react-query";
+import type { LoaderFunctionArgs } from "react-router";
+import { readThreads, readUidValidity } from "../cache/db";
+import { mailKeys } from "./keys";
+import { ACTIVE_ROLES, resolveRoles } from "./mailHelpers";
+import {
+  findSourceThreadIdsInCache,
+  folderPageQueryOptions,
+  mailboxesQueryOptions,
+  messageBodyQueryOptions,
+} from "./mailQueries";
+import { queryClient } from "./queryClient";
+import { getActiveAccountId } from "./sessionBridge";
+export async function mailLoader() {
+  '/* "Hydrate page 0 from Dexie immediately so inbox paints with zero spinner" */';
+}
+export async function threadLoader({ params }: LoaderFunctionArgs) {
+  '/* "Non-blocking prefetch for all IMAP messages inside this grouped thread" */';
+}
+```
+
+### File: `nonview/query/sessionBridge.ts`
+
+```typescript
+import { APIClient, defaultBaseURL } from "../api/client";
+import { getSession } from "../core/accountStorage";
+const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
+const clients = new Map<string, APIClient>();
+let onUnauthorizedHandler: (accountId: string) => void = () => {
+  '/* "Executes logic for function onUnauthorizedHandler" */';
+};
+export function registerUnauthorizedHandler(fn: (accountId: string) => void) {
+  '/* "Executes logic for function registerUnauthorizedHandler" */';
+}
+export function getActiveAccountId(): string | null {
+  '/* "Executes logic for function getActiveAccountId" */';
+}
+export function getClientForAccount(accountId: string): APIClient {
+  '/* "Executes logic for function getClientForAccount" */';
+}
+export function clearClientForAccount(accountId: string) {
+  '/* "Executes logic for function clearClientForAccount" */';
+}
+export function clearAllClients() {
+  '/* "Executes logic for function clearAllClients" */';
+}
+```
+
+### File: `nonview/query/useMailSync.ts`
+
+```typescript
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
+import { useAccount } from "../core/AccountContext";
+import { type FolderRole, mailKeys } from "./keys";
+import { resolveRoles } from "./mailHelpers";
+import {
+  getSSEConnected,
+  mailboxesQueryOptions,
+  setSSEConnected,
+  subscribeSSEConnected,
+} from "./mailQueries";
+export function useMailSync() {
+  useEffect(() => {
+    const scheduleInvalidate = (role: FolderRole | "all") => {
+      '/* "Executes logic for function scheduleInvalidate" */';
+    };
+    ('/* "Executes logic for function anonymous_arrow" */');
+  }, [isAuthenticated, activeAccount, apiClient, queryClient]);
+  ('/* "Executes logic for function useMailSync" */');
+}
+export function useRealtimeConnected(): boolean {
+  '/* "Executes logic for function useRealtimeConnected" */';
+}
+```
+
+### File: `nonview/query/useMailMutations.ts`
+
+```typescript
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { messages as messagesAPI } from "../api/endpoints";
+import { patchThread, removeThread } from "../cache/db";
+import { mailKeys, mutationKeys } from "./keys";
+import {
+  type DraftData,
+  type EmailData,
+  type Thread,
+  parseThreadID,
+} from "./mailHelpers";
+import type { FolderPageData } from "./mailQueries";
+import { getClientForAccount } from "./sessionBridge";
+function settleIfLast(
+  queryClient: ReturnType<typeof useQueryClient>,
+  accountId: string,
+) {
+  '/* "Executes logic for function settleIfLast" */';
+}
+export function useMarkThreadRead(accountId: string) {
+  '/* "Executes logic for function useMarkThreadRead" */';
+}
+export function useDeleteThread(accountId: string, trashMailbox?: string) {
+  '/* "Executes logic for function useDeleteThread" */';
+}
+export function useArchiveThread(accountId: string, archiveMailbox?: string) {
+  '/* "Executes logic for function useArchiveThread" */';
+}
+export function useDeleteMessagePermanently(accountId: string) {
+  '/* "Executes logic for function useDeleteMessagePermanently" */';
+}
+export function useRestoreMessage(accountId: string, inboxMailbox = "INBOX") {
+  '/* "Executes logic for function useRestoreMessage" */';
+}
+export function useSendEmail(accountId: string) {
+  '/* "Executes logic for function useSendEmail" */';
+}
+export function useSaveDraft(accountId: string) {
+  '/* "Executes logic for function useSaveDraft" */';
+}
+```
+
+### File: `nonview/query/mailHelpers.ts`
+
+```typescript
+import type {
+  Address,
+  AttachmentMeta,
+  Envelope,
+  Mailbox,
+  MailboxDelta,
+  Message,
+} from "../api/types";
+import type { FolderRole } from "./keys";
+export interface Participant {
+  id: string;
+  name: string;
+  email: string;
+}
+export interface Thread {
+  id: string;
+  subject: string;
+  participants: Participant[];
+  lastMessage: string;
+  lastMessageTime: string;
+  unreadCount: number;
+  hasAttachment: boolean;
+  mailbox: string;
+  uid: number;
+  sourceThreadIds?: string[];
+  inTrash?: boolean;
+  isTrashed?: boolean;
+}
+export interface ThreadMessage {
+  id: string;
+  sourceThreadId?: string;
+  content: string;
+  contentHtml?: string;
+  sender: Participant;
+  to?: Participant[];
+  cc?: Participant[];
+  timestamp: string;
+  isRead: boolean;
+  attachments?: AttachmentMeta[];
+  deleted?: boolean;
+}
+export interface DraftData {
+  subject?: string;
+  to?: Address[];
+  body?: string;
+  attachments?: unknown[];
+}
+export interface EmailData {
+  subject: string;
+  to: Address[];
+  cc?: Address[];
+  bcc?: Address[];
+  body: string;
+  bodyHtml?: string;
+  attachments?: unknown[];
+  inReplyTo?: string;
+  references?: string[];
+}
+export const PAGE_SIZE = 50;
+export const ACTIVE_ROLES: FolderRole[] = ["inbox", "sent", "drafts"];
+export const ROLE_NAMES: Record<FolderRole, string[]> = {
+  inbox: ["INBOX"],
+  sent: ["Sent", "Sent Items", "[Gmail]/Sent Mail"],
+  drafts: ["Drafts", "[Gmail]/Drafts"],
+  trash: ["Trash", "Deleted Items", "[Gmail]/Trash"],
+  archive: ["Archive", "Archives", "All Mail", "[Gmail]/All Mail"],
+};
+export function resolveRoles(
+  list: Mailbox[],
+): Partial<Record<FolderRole, string>> {
+  '/* "Resolves actual IMAP mailbox names served by the provider against ROLE_NAMES.\\n * Prefers explicit server `role` metadata when present." */';
+}
+export function makeThreadId(mailbox: string, uid: number): string {
+  '/* "Encodes `(mailbox, uid)` into a thread ID.\\n * KEEP THIS FORMAT IDENTICAL to your original DataContext.tsx so Dexie keys stay valid!" */';
+}
+export function parseThreadID(id: string): {
+  mailbox: string;
+  uid: number;
+} | null {
+  '/* "Parses a thread ID back into `{ mailbox, uid }`.\\n * Uses `lastIndexOf(\\":\\")` so mailbox names containing colons remain safe.\\n * KEEP THIS FORMAT IDENTICAL to your original DataContext.tsx!" */';
+}
+export function addressesToParticipants(
+  addrs?: Address[],
+): Participant[] | undefined {
+  '/* "Executes logic for function addressesToParticipants" */';
+}
+export function envelopeToThread(env: Envelope, mailbox: string): Thread {
+  '/* "Executes logic for function envelopeToThread" */';
+}
+export function messageToThreadMessage(
+  m: Message,
+  content: string,
+  sourceThreadId?: string,
+): ThreadMessage {
+  '/* "Executes logic for function messageToThreadMessage" */';
+}
+export const byTimestampAsc = (
+  a: {
+    timestamp: string;
+  },
+  b: {
+    timestamp: string;
+  },
+): number => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+export const byLastMessageDesc = (
+  a: {
+    lastMessageTime: string;
+  },
+  b: {
+    lastMessageTime: string;
+  },
+): number =>
+  new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime();
+export function applyDeltaToThreads(
+  existing: Thread[],
+  delta: MailboxDelta,
+  mailbox: string,
+  limit = PAGE_SIZE,
+): Thread[] {
+  '/* "Merges an IMAP MailboxDelta (`added`, `flags`, `removed`) into the cached thread list.\\n * Drops removed UIDs, updates unread flags in place, upserts newly arrived envelopes,\\n * sorts newest-first, and caps page 0 to `limit`." */';
+}
+export function normalizeSubject(subject: string): string {
+  '/* "Executes logic for function normalizeSubject" */';
+}
+export function groupThreadsBySubject(sourceThreads: Thread[]): Thread[] {
+  '/* "Groups individual IMAP message rows by normalized subject across inbox/sent/trash.\\n * Preserves all member IDs in `sourceThreadIds`." */';
+}
+```
+
+### File: `nonview/query/useThreadMessages.ts`
+
+```typescript
+import { useQueries } from "@tanstack/react-query";
+import { type ThreadMessage, byTimestampAsc } from "./mailHelpers";
+import { messageBodyQueryOptions } from "./mailQueries";
+export function useThreadMessages(
+  accountId: string | null,
+  sourceThreadIds: string[],
+) {
+  '/* "Executes logic for function useThreadMessages" */';
+}
+```
+
+### File: `nonview/query/usePrefetchThread.ts`
+
+```typescript
+import { noop, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useAccount } from "../core/AccountContext";
+import type { Thread } from "./mailHelpers";
+import { messageBodyQueryOptions } from "./mailQueries";
+let threadChunkPreloaded = false;
+export function usePrefetchThread() {
+  '/* "Executes logic for function usePrefetchThread" */';
+}
+```
+
+### File: `nonview/query/useMailData.ts`
+
+```typescript
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
+import { useAccount } from "../core/AccountContext";
+import { type FolderRole, mailKeys } from "./keys";
+import {
+  PAGE_SIZE,
+  type Participant,
+  type Thread,
+  groupThreadsBySubject,
+  resolveRoles,
+} from "./mailHelpers";
+import {
+  attachmentQueryOptions,
+  folderPageQueryOptions,
+  mailboxesQueryOptions,
+} from "./mailQueries";
+export function useMailboxData() {
+  '/* "Executes logic for function useMailboxData" */';
+}
+```
+
 ### File: `theme.ts`
 
 ```typescript
@@ -4622,6 +5175,9 @@ import type { RecipientInputHandle } from "./RecipientInput";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useAccount } from "../../nonview/core/AccountContext";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import { useSaveDraft, useSendEmail } from "../../nonview/query/useMailMutations";
 type ComposeMode = "plaintext" | "template";
 export interface ComposeInitial {
     to?: Address[];
@@ -6716,6 +7272,9 @@ import AppLayout from "../moles/AppLayout";
 import { useCompose } from "../moles/ComposeProvider";
 import ThreadList from "../moles/ThreadList";
 import { useMiniSearch } from "react-minisearch";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import { usePrefetchThread } from "../../nonview/query/usePrefetchThread";
+import { useRealtimeConnected } from "../../nonview/query/useMailSync";
 const SIDEBAR_WIDTH_KEY = "quicksilver_sidebar_width";
 const SIDEBAR_MIN_WIDTH = 280;
 const SIDEBAR_MAX_WIDTH = 560;
@@ -7003,18 +7562,21 @@ export default RegisterPage;
 
 ```typescript
 import { Alert, Box, CircularProgress, Snackbar } from "@mui/material";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { lazy, startTransition, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useAccount } from "../../nonview/core/AccountContext";
+import { buildReplyContext, type ReplyMode } from "../../nonview/core/replyContext";
+import { plainTextToHtml } from "../../nonview/email/plainText";
+import type { Thread, ThreadMessage } from "../../nonview/query/mailHelpers";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import { useArchiveThread, useDeleteMessagePermanently, useDeleteThread, useMarkThreadRead, useRestoreMessage, useSendEmail } from "../../nonview/query/useMailMutations";
+import { useThreadMessages } from "../../nonview/query/useThreadMessages";
 import EmptyState from "../atoms/EmptyState";
 import ReplyBar from "../moles/ReplyBar";
 import ThreadHeader from "../moles/ThreadHeader";
 import ThreadView from "../moles/ThreadView";
 const ComposeDialog = lazy(()=>import("../moles/ComposeDialog"));
-import { useAccount } from "../../nonview/core/AccountContext";
-import { type ThreadMessage, useData } from "../../nonview/core/DataContext";
-import { buildReplyContext, type ReplyMode } from "../../nonview/core/replyContext";
-import { plainTextToHtml } from "../../nonview/email/plainText";
-import { useHotkeys } from "@tanstack/react-hotkeys";
 function ThreadPage() {
     useEffect(()=>{
         '/* "Executes logic for function anonymous_arrow" */';
@@ -7034,23 +7596,15 @@ function ThreadPage() {
     const appendLocalMessage = (content: string, contentHtml?: string)=>{
         '/* "Executes logic for function appendLocalMessage" */';
     };
+    useEffect(()=>{
+        '/* "Executes logic for function anonymous_arrow" */';
+    }, [
+        threadId,
+        thread?.unreadCount
+    ]);
     const handleQuickSend = async ()=>{
         '/* "Executes logic for function handleQuickSend" */';
     };
-    useEffect(()=>{
-        '/* "Executes logic for function anonymous_arrow" */';
-    }, [
-        threadId,
-        getMessages,
-        getCachedMessages
-    ]);
-    useEffect(()=>{
-        '/* "Executes logic for function anonymous_arrow" */';
-    }, [
-        threadId,
-        thread,
-        markAsRead
-    ]);
     const handleMessageAction = async (action: string, message: ThreadMessage)=>{
         '/* "Executes logic for function handleMessageAction" */';
     };
@@ -7110,9 +7664,9 @@ function ThreadPage() {
     }} onClose={()=>setActionError(null)}>
             {actionError}
           </Alert>)}
-        <ThreadView thread={thread} messages={displayMessages} loading={messagesLoading} onDownloadAttachment={(sourceThreadId, attachmentId, filename)=>downloadAttachment(sourceThreadId || threadId, attachmentId, filename)} onFetchAttachment={(sourceThreadId, attachmentId)=>fetchAttachment(sourceThreadId || threadId, attachmentId)} onMessageAction={handleMessageAction}/>
+        <ThreadView thread={thread} messages={displayMessages} loading={messagesLoading} onDownloadAttachment={(sourceThreadId, attachmentId, filename)=>downloadAttachment(sourceThreadId || threadId || "", attachmentId, filename)} onFetchAttachment={(sourceThreadId, attachmentId)=>fetchAttachment(sourceThreadId || threadId || "", attachmentId)} onMessageAction={handleMessageAction}/>
       </Box>
-      <ReplyBar canReplyAll={(thread.participants || []).length > 1} value={draftText} onChange={setDraftText} onSend={handleQuickSend} sending={sending} onCustomize={()=>setReplyMode("reply")} onReplyAll={()=>setReplyMode("replyAll")}/>
+      <ReplyBar canReplyAll={(thread.participants || []).length > 1} value={draftText} onChange={setDraftText} onSend={handleQuickSend} sending={sendEmailMutation.isPending} onCustomize={()=>setReplyMode("reply")} onReplyAll={()=>setReplyMode("replyAll")}/>
 
       {replyCtx && (<Suspense fallback={null}>
           <ComposeDialog open onClose={()=>setReplyMode(null)} onSent={(sent)=>{
@@ -7125,7 +7679,7 @@ function ThreadPage() {
         horizontal: "center"
     }} message={toast}/>
     </Box>);
-    '/* "Executes logic for function ThreadPage" */';
+    '/* "Reply/forward reuses the compose interface, which pulls in react-email. Keep" */';
 }
 export default ThreadPage;
 
@@ -7148,6 +7702,7 @@ import { AuthProvider } from "./nonview/core/AuthContext";
 import { DataProvider } from "./nonview/core/DataContext";
 import { ComposeProvider } from "./view/moles/ComposeProvider";
 import ProtectedRoute from "./view/moles/ProtectedRoute";
+import { useMailSync } from "./nonview/query/useMailSync";
 export const RouteFallback = ()=>(<Box sx={{
         display: "flex",
         justifyContent: "center",
@@ -7199,16 +7754,19 @@ const NavigationProgress = ()=>{
     }}/>);
     '/* "Executes logic for function NavigationProgress" */';
 };
+const MailSyncBridge = (): null =>{
+    useMailSync();
+    '/* "Executes logic for function MailSyncBridge" */';
+};
 export function RootLayout() {
     return (<AuthProvider>
       <AccountProvider>
-        <DataProvider>
-          <ComposeProvider>
-            <NavigationProgress/>
-            <Outlet/>
-            <HotKeys/>
-          </ComposeProvider>
-        </DataProvider>
+        <ComposeProvider>
+          <MailSyncBridge/>
+          <NavigationProgress/>
+          <Outlet/>
+          <HotKeys/>
+        </ComposeProvider>
       </AccountProvider>
     </AuthProvider>);
     '/* "Executes logic for function RootLayout" */';
@@ -7240,6 +7798,7 @@ import {
   RootLayout,
   RouteFallback,
 } from "./RootLayout";
+import { mailLoader, threadLoader } from "./nonview/query/loaders";
 const LEGACY_MAILBOX_ALIASES = [
   "inbox",
   "sent",
@@ -7279,6 +7838,7 @@ const routes: RouteObject[] = [
         children: [
           {
             path: "/",
+            loader: mailLoader,
             lazy: {
               Component: async () =>
                 (await import("./view/pages/MailPage")).default,
@@ -7286,6 +7846,7 @@ const routes: RouteObject[] = [
             children: [
               {
                 path: "thread/:threadId",
+                loader: threadLoader,
                 lazy: {
                   Component: async () =>
                     (await import("./view/pages/ThreadPage")).default,

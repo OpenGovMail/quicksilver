@@ -31,7 +31,9 @@ export const mailKeys = {
 
 export const mutationKeys = {
   threadAction: (accountId: string) =>
-    ["mail", accountId, "thread-action"] as const,
-  sendEmail: (accountId: string) => ["mail", accountId, "send"] as const,
-  saveDraft: (accountId: string) => ["mail", accountId, "save-draft"] as const,
+    [...mailKeys.account(accountId), "thread-action"] as const,
+  sendEmail: (accountId: string) =>
+    [...mailKeys.account(accountId), "send"] as const,
+  saveDraft: (accountId: string) =>
+    [...mailKeys.account(accountId), "save-draft"] as const,
 } as const;

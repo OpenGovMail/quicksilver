@@ -64,14 +64,12 @@ export function RootLayout() {
   return (
     <AuthProvider>
       <AccountProvider>
-        <DataProvider>
-          <ComposeProvider>
-            <MailSyncBridge />
-            <NavigationProgress />
-            <Outlet />
-            <HotKeys />
-          </ComposeProvider>
-        </DataProvider>
+        <ComposeProvider>
+          <MailSyncBridge />
+          <NavigationProgress />
+          <Outlet />
+          <HotKeys />
+        </ComposeProvider>
       </AccountProvider>
     </AuthProvider>
   );
