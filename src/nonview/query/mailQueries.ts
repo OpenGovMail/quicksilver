@@ -12,12 +12,20 @@ import {
   writeThreads,
   writeUidValidity,
 } from "../cache/db";
-import type { Thread, ThreadMessage } from "../core/DataContext";
 import { parseBody } from "../core/messageParser";
 import { type FolderRole, mailKeys } from "./keys";
+import {
+  PAGE_SIZE,
+  type Thread,
+  type ThreadMessage,
+  applyDeltaToThreads,
+  envelopeToThread,
+  groupThreadsBySubject,
+  messageToThreadMessage,
+  parseThreadID,
+} from "./mailHelpers";
+import { queryClient } from "./queryClient";
 import { getClientForAccount } from "./sessionBridge";
-
-export const PAGE_SIZE = 50;
 
 export interface FolderPageData {
   threads: Thread[];
@@ -26,13 +34,11 @@ export interface FolderPageData {
   nextBefore?: number;
 }
 
-// Track SSE status outside React so refetchOnWindowFocus can read it dynamically
 let sseConnected = false;
 export const setSSEConnected = (connected: boolean) => {
   sseConnected = connected;
 };
 
-/** Mailbox list — rarely changes */
 export const mailboxesQueryOptions = (accountId: string) =>
   queryOptions({
     queryKey: mailKeys.mailboxes(accountId),
@@ -45,10 +51,6 @@ export const mailboxesQueryOptions = (accountId: string) =>
     gcTime: 60 * 60_000,
   });
 
-/**
- * Folder list (page 0 supports IMAP delta sync via uidvalidity + Dexie!)
- * Reuse your existing resolveRoles, envelopeToThread, and applyDelta helpers.
- */
 export const folderPageQueryOptions = (
   accountId: string,
   role: FolderRole,
@@ -61,7 +63,7 @@ export const folderPageQueryOptions = (
     queryFn: async ({ signal }): Promise<FolderPageData> => {
       const client = getClientForAccount(accountId);
 
-      // Page 0: try fast delta sync against Dexie cache first
+      // Page 0: run IMAP delta sync against Dexie cache when uidvalidity is known
       if (page === 0) {
         const [cachedThreads, savedUidValidity] = await Promise.all([
           readThreads(accountId, role),
@@ -85,6 +87,7 @@ export const folderPageQueryOptions = (
               cachedThreads,
               delta,
               mailboxName,
+              PAGE_SIZE,
             );
             await Promise.all([
               writeThreads(accountId, role, merged),
@@ -126,18 +129,12 @@ export const folderPageQueryOptions = (
         nextBefore: res.next_before,
       };
     },
-    // While SSE is connected, rely on push-triggered invalidations instead of polling
+    // Keep Infinity (NOT 'static') so SSE invalidations & manual refresh still trigger delta sync
     staleTime: Infinity,
-    // Only refetch on tab focus if SSE dropped!
     refetchOnWindowFocus: () => !sseConnected,
-    // Keep previous page visible while clicking Newer/Older
     placeholderData: (prev) => prev,
   });
 
-/**
- * Message body — immutable once delivered!
- * Checks Dexie FIRST so previously opened messages never hit IMAP again.
- */
 export const messageBodyQueryOptions = (
   accountId: string,
   sourceThreadId: string,
@@ -145,7 +142,7 @@ export const messageBodyQueryOptions = (
   queryOptions({
     queryKey: mailKeys.message(accountId, sourceThreadId),
     queryFn: async ({ signal }): Promise<ThreadMessage> => {
-      // L2 disk hit (Dexie) -> O(1) instant return, zero network
+      // L2 hit (Dexie) -> instant return without hitting IMAP
       const cached = await readBody(accountId, sourceThreadId);
       if (cached) return cached;
 
@@ -159,20 +156,16 @@ export const messageBodyQueryOptions = (
         parsed.uid,
         signal,
       );
-      // Off-main-thread HTML -> plain text parsing via your existing Web Worker
       const content = await parseBody(raw.body_text, raw.body_html);
       const msg = messageToThreadMessage(raw, content, sourceThreadId);
 
-      // Fire-and-forget L2 write (never block render if quota is full)
       void writeBody(accountId, sourceThreadId, msg).catch(() => {});
       return msg;
     },
-    // Message content is immutable (only flags change, which live on folder/local patch)
     staleTime: Infinity,
     gcTime: 30 * 60_000,
   });
 
-/** Attachment Blob — immutable once sent */
 export const attachmentQueryOptions = (
   accountId: string,
   sourceThreadId: string,
@@ -193,5 +186,31 @@ export const attachmentQueryOptions = (
       );
     },
     staleTime: Infinity,
-    gcTime: 10 * 60_000, // Bound Blob memory usage
+    gcTime: 10 * 60_000,
   });
+
+/** Helper for loaders & hover prefetch: resolve all member IDs of a grouped thread from cache */
+export function findSourceThreadIdsInCache(
+  accountId: string,
+  threadId: string,
+): string[] {
+  const entries = queryClient.getQueriesData<FolderPageData>({
+    queryKey: mailKeys.folders(accountId),
+  });
+
+  const combined: Thread[] = [];
+  for (const [key, data] of entries) {
+    if (!data?.threads) continue;
+    const role = key[3];
+    const inTrash = role === "trash";
+    for (const t of data.threads) {
+      combined.push(inTrash ? { ...t, inTrash: true } : t);
+    }
+  }
+
+  const grouped = groupThreadsBySubject(combined);
+  const match = grouped.find(
+    (t) => t.id === threadId || t.sourceThreadIds?.includes(threadId),
+  );
+  return match?.sourceThreadIds?.length ? match.sourceThreadIds : [threadId];
+}

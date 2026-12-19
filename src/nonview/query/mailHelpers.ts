@@ -78,7 +78,9 @@ export const ROLE_NAMES: Record<FolderRole, string[]> = {
  * Resolves actual IMAP mailbox names served by the provider against ROLE_NAMES.
  * Prefers explicit server `role` metadata when present.
  */
-export function resolveRoles(list: Mailbox[]): Partial<Record<FolderRole, string>> {
+export function resolveRoles(
+  list: Mailbox[],
+): Partial<Record<FolderRole, string>> {
   const result: Partial<Record<FolderRole, string>> = {};
   const byLower = new Map(list.map((m) => [m.name.toLowerCase(), m.name]));
 
@@ -150,9 +152,7 @@ export function addressesToParticipants(
 export function envelopeToThread(env: Envelope, mailbox: string): Thread {
   const isSeen = (env.flags || []).some((f) => f.toLowerCase() === "\\seen");
   const participants =
-    addressesToParticipants(env.from) ??
-    addressesToParticipants(env.to) ??
-    [];
+    addressesToParticipants(env.from) ?? addressesToParticipants(env.to) ?? [];
 
   return {
     id: makeThreadId(mailbox, env.uid),

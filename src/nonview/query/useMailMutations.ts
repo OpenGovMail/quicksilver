@@ -1,66 +1,96 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { messages as messagesAPI } from "../api/endpoints";
 import { patchThread, removeThread } from "../cache/db";
-import { parseThreadID } from "../core/DataContext";
-import { type FolderPageData } from "./mailQueries";
 import { mailKeys, mutationKeys } from "./keys";
+import {
+  type DraftData,
+  type EmailData,
+  type Thread,
+  parseThreadID,
+} from "./mailHelpers";
+import type { FolderPageData } from "./mailQueries";
 import { getClientForAccount } from "./sessionBridge";
+
+function settleIfLast(
+  queryClient: ReturnType<typeof useQueryClient>,
+  accountId: string,
+) {
+  const mutationKey = mutationKeys.threadAction(accountId);
+  if (queryClient.isMutating({ mutationKey }) === 1) {
+    void queryClient.invalidateQueries({
+      queryKey: mailKeys.folders(accountId),
+    });
+  }
+}
 
 export function useMarkThreadRead(accountId: string) {
   const queryClient = useQueryClient();
-  const mutationKey = mutationKeys.threadAction(accountId);
-
   return useMutation({
-    mutationKey,
-    mutationFn: async ({ threadId, read }: { threadId: string; read: boolean }) => {
+    mutationKey: mutationKeys.threadAction(accountId),
+    mutationFn: async ({
+      threadId,
+      read,
+    }: {
+      threadId: string;
+      read: boolean;
+    }) => {
       const parsed = parseThreadID(threadId);
-      if (!parsed) throw new Error("Invalid thread ID");
+      if (!parsed) throw new Error(`Invalid thread ID: ${threadId}`);
       const client = getClientForAccount(accountId);
-      return messagesAPI.setFlags(client, parsed.mailbox, parsed.uid, ["\\Seen"], read);
+      return messagesAPI.setFlags(
+        client,
+        parsed.mailbox,
+        parsed.uid,
+        ["\\Seen"],
+        read,
+      );
     },
     onMutate: async ({ threadId, read }) => {
-      // Prevent any in-flight delta sync from overwriting our optimistic state
-      await queryClient.cancelQueries({ queryKey: mailKeys.folders(accountId) });
-
+      await queryClient.cancelQueries({
+        queryKey: mailKeys.folders(accountId),
+      });
       queryClient.setQueriesData<FolderPageData>(
         { queryKey: mailKeys.folders(accountId) },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            threads: old.threads.map((t) =>
-              t.id === threadId ? { ...t, unreadCount: read ? 0 : Math.max(t.unreadCount, 1) } : t,
-            ),
-          };
-        },
+        (old) =>
+          old
+            ? {
+                ...old,
+                threads: old.threads.map((t) =>
+                  t.id === threadId
+                    ? {
+                        ...t,
+                        unreadCount: read ? 0 : Math.max(t.unreadCount, 1),
+                      }
+                    : t,
+                ),
+              }
+            : old,
       );
-
       void patchThread(accountId, threadId, { unreadCount: read ? 0 : 1 });
     },
-    onSettled: () => {
-      // Gate reconciliation to the LAST mutation in a rapid burst (TkDodo #29)
-      if (queryClient.isMutating({ mutationKey }) === 1) {
-        void queryClient.invalidateQueries({ queryKey: mailKeys.folders(accountId) });
-      }
-    },
+    onSettled: () => settleIfLast(queryClient, accountId),
   });
 }
 
 export function useDeleteThread(accountId: string, trashMailbox?: string) {
   const queryClient = useQueryClient();
-  const mutationKey = mutationKeys.threadAction(accountId);
-
   return useMutation({
-    mutationKey,
+    mutationKey: mutationKeys.threadAction(accountId),
     mutationFn: async (threadId: string) => {
       const parsed = parseThreadID(threadId);
-      if (!parsed) throw new Error("Invalid thread ID");
+      if (!parsed) throw new Error(`Invalid thread ID: ${threadId}`);
       const client = getClientForAccount(accountId);
-      return messagesAPI.remove(client, parsed.mailbox, parsed.uid, trashMailbox);
+      return messagesAPI.remove(
+        client,
+        parsed.mailbox,
+        parsed.uid,
+        trashMailbox,
+      );
     },
     onMutate: async (threadId) => {
-      await queryClient.cancelQueries({ queryKey: mailKeys.folders(accountId) });
-
+      await queryClient.cancelQueries({
+        queryKey: mailKeys.folders(accountId),
+      });
       queryClient.setQueriesData<FolderPageData>(
         { queryKey: mailKeys.folder(accountId, "inbox") },
         (old) =>
@@ -72,13 +102,144 @@ export function useDeleteThread(accountId: string, trashMailbox?: string) {
               }
             : old,
       );
-
       void removeThread(accountId, threadId);
     },
-    onSettled: () => {
-      if (queryClient.isMutating({ mutationKey }) === 1) {
-        void queryClient.invalidateQueries({ queryKey: mailKeys.folders(accountId) });
-      }
+    onSettled: () => settleIfLast(queryClient, accountId),
+  });
+}
+
+export function useArchiveThread(accountId: string, archiveMailbox?: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: mutationKeys.threadAction(accountId),
+    mutationFn: async (threadId: string) => {
+      const parsed = parseThreadID(threadId);
+      if (!parsed) throw new Error(`Invalid thread ID: ${threadId}`);
+      const client = getClientForAccount(accountId);
+      return messagesAPI.remove(
+        client,
+        parsed.mailbox,
+        parsed.uid,
+        archiveMailbox,
+      );
+    },
+    onMutate: async (threadId) => {
+      await queryClient.cancelQueries({
+        queryKey: mailKeys.folders(accountId),
+      });
+      queryClient.setQueriesData<FolderPageData>(
+        { queryKey: mailKeys.folder(accountId, "inbox") },
+        (old) =>
+          old
+            ? {
+                ...old,
+                threads: old.threads.filter((t) => t.id !== threadId),
+                total: Math.max(0, old.total - 1),
+              }
+            : old,
+      );
+      void removeThread(accountId, threadId);
+    },
+    onSettled: () => settleIfLast(queryClient, accountId),
+  });
+}
+
+export function useDeleteMessagePermanently(accountId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: mutationKeys.threadAction(accountId),
+    mutationFn: async (sourceThreadId: string) => {
+      const parsed = parseThreadID(sourceThreadId);
+      if (!parsed) throw new Error(`Invalid thread ID: ${sourceThreadId}`);
+      const client = getClientForAccount(accountId);
+      return messagesAPI.removePermanent(client, parsed.mailbox, parsed.uid);
+    },
+    onMutate: async (sourceThreadId) => {
+      await queryClient.cancelQueries({
+        queryKey: mailKeys.folders(accountId),
+      });
+      queryClient.removeQueries({
+        queryKey: mailKeys.message(accountId, sourceThreadId),
+      });
+      void removeThread(accountId, sourceThreadId);
+    },
+    onSettled: () => settleIfLast(queryClient, accountId),
+  });
+}
+
+export function useRestoreMessage(accountId: string, inboxMailbox = "INBOX") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: mutationKeys.threadAction(accountId),
+    mutationFn: async (sourceThreadId: string) => {
+      const parsed = parseThreadID(sourceThreadId);
+      if (!parsed) throw new Error(`Invalid thread ID: ${sourceThreadId}`);
+      const client = getClientForAccount(accountId);
+      return messagesAPI.remove(
+        client,
+        parsed.mailbox,
+        parsed.uid,
+        inboxMailbox,
+      );
+    },
+    onSettled: () => settleIfLast(queryClient, accountId),
+  });
+}
+
+export function useSendEmail(accountId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: mutationKeys.sendEmail(accountId),
+    mutationFn: async (data: EmailData) => {
+      const client = getClientForAccount(accountId);
+      return messagesAPI.send(client, {
+        to: data.to,
+        cc: data.cc,
+        bcc: data.bcc,
+        subject: data.subject,
+        body_text: data.body,
+        body_html: data.bodyHtml,
+        in_reply_to: data.inReplyTo,
+        references: data.references,
+      });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: mailKeys.folderPage(accountId, "sent", 0),
+      });
+    },
+  });
+}
+
+export function useSaveDraft(accountId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: mutationKeys.saveDraft(accountId),
+    mutationFn: async (data: DraftData): Promise<Thread> => {
+      const draft: Thread = {
+        id: `local-${Date.now()}`,
+        subject: data.subject || "(No subject)",
+        participants: (data.to ?? []).map((a) => ({
+          id: a.email.toLowerCase(),
+          name: a.name || a.email,
+          email: a.email,
+        })),
+        lastMessage: data.body || "",
+        lastMessageTime: new Date().toISOString(),
+        unreadCount: 0,
+        hasAttachment: Boolean(data.attachments?.length),
+        mailbox: "Drafts",
+        uid: 0,
+      };
+      queryClient.setQueryData<FolderPageData>(
+        mailKeys.folderPage(accountId, "drafts", 0),
+        (old) => ({
+          threads: [draft, ...(old?.threads ?? [])],
+          total: (old?.total ?? 0) + 1,
+          uidvalidity: old?.uidvalidity ?? 0,
+        }),
+      );
+      return draft;
     },
   });
 }
