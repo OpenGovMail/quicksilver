@@ -9,19 +9,38 @@ import {
   setSSEConnected,
   subscribeSSEConnected,
 } from "./mailQueries";
+import { getClientForAccount, hasValidSession } from "./sessionBridge";
 
 export function useMailSync() {
   const queryClient = useQueryClient();
-  const { activeAccount, isAuthenticated, apiClient } = useAccount();
+  const { activeAccount, activeSession, isAuthenticated } = useAccount();
+
+  const accountId = activeAccount?.id ?? null;
+  const token = activeSession?.token ?? null;
 
   useEffect(() => {
-    if (!isAuthenticated || !activeAccount) {
+    if (
+      !isAuthenticated ||
+      !accountId ||
+      !token ||
+      !hasValidSession(accountId)
+    ) {
       setSSEConnected(false);
       return;
     }
 
-    const accountId = activeAccount.id;
+    const client = getClientForAccount(accountId);
+    const sseUrl = client.sseURL("/api/v1/events");
+
+    if (import.meta.env.DEV && !sseUrl.includes("?")) {
+      console.warn(
+        "[useMailSync] sseURL has no query params (missing ?token=...):",
+        sseUrl,
+      );
+    }
+
     const timers = new Map<string, number>();
+    let hasConnectedOnce = false;
 
     const scheduleInvalidate = (role: FolderRole | "all") => {
       if (timers.has(role)) return;
@@ -36,11 +55,15 @@ export function useMailSync() {
       timers.set(role, timerId);
     };
 
-    const es = new EventSource(apiClient.sseURL("/api/v1/events"));
+    const es = new EventSource(sseUrl);
 
     es.onopen = () => {
       setSSEConnected(true);
-      scheduleInvalidate("all");
+      // Only catch up on reconnect — initial load is already synced by mailLoader.
+      if (hasConnectedOnce) {
+        scheduleInvalidate("all");
+      }
+      hasConnectedOnce = true;
     };
 
     es.onerror = () => {
@@ -66,9 +89,12 @@ export function useMailSync() {
     return () => {
       es.close();
       setSSEConnected(false);
-      timers.forEach((id) => window.clearTimeout(id));
+      timers.forEach((id) => {
+        window.clearTimeout(id);
+      });
+      timers.clear();
     };
-  }, [isAuthenticated, activeAccount, apiClient, queryClient]);
+  }, [isAuthenticated, accountId, token, queryClient]);
 }
 
 export function useRealtimeConnected(): boolean {

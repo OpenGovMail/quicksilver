@@ -64,7 +64,6 @@ export function RootLayout() {
     <AuthProvider>
       <AccountProvider>
         <ComposeProvider>
-          <MailSyncBridge />
           <NavigationProgress />
           <Outlet />
           <HotKeys />
@@ -77,6 +76,7 @@ export function RootLayout() {
 export function ProtectedLayout() {
   return (
     <ProtectedRoute>
+      <MailSyncBridge />
       <Outlet />
     </ProtectedRoute>
   );

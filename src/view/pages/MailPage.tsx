@@ -223,13 +223,11 @@ function MailPage() {
   );
 
   const thread = !isDesktop && threadId ? getThread(threadId) : undefined;
-  const hasQuery = Boolean(deferQuery.trim());
 
-  const filteredThreads = useMemo(() => {
-    if (!hasQuery) return emailThreads ?? [];
-    return searchResults ?? [];
-  }, [hasQuery, searchResults, emailThreads]);
-
+  const displayedThreads = useMemo(() => {
+    if (!deferQuery.trim()) return emailThreads;
+    return searchResults ?? emailThreads;
+  }, [deferQuery, searchResults, emailThreads]);
   const list = (
     <ThreadList
       threads={displayedThreads}

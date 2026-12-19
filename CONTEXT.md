@@ -162,6 +162,7 @@ graph LR;
     nonview/query/useMailSync.ts --> ../core/AccountContext;
     nonview/query/useMailSync.ts --> ./keys;
     nonview/query/useMailSync.ts --> ./mailHelpers;
+    nonview/query/useMailSync.ts --> ./sessionBridge;
     nonview/query/useMailMutations.ts --> ../api/endpoints;
     nonview/query/useMailMutations.ts --> ../cache/db;
     nonview/query/useMailMutations.ts --> ./keys;
@@ -983,13 +984,13 @@ graph LR;
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <ComposeProvider>, <MailSyncBridge>, <NavigationProgress>, <Outlet>, <HotKeys>`
+- **Rendered JSX Tree**: `<AuthProvider>, <AccountProvider>, <ComposeProvider>, <NavigationProgress>, <Outlet>, <HotKeys>`
 
 ### React Component Breakdown: `<ProtectedLayout>` 
 
 - **Props**: Receives no explicit props (or uses `children` only).
 - **State**: Stateless component.
-- **Rendered JSX Tree**: `<ProtectedRoute>, <Outlet>`
+- **Rendered JSX Tree**: `<ProtectedRoute>, <MailSyncBridge>, <Outlet>`
 
 ### React Component Breakdown: `<RootErrorBoundary>` 
 
@@ -3630,7 +3631,7 @@ export function findSourceThreadIdsInCache(
 
 ```typescript
 import { noop } from "@tanstack/react-query";
-import type { LoaderFunctionArgs } from "react-router";
+import { replace, type LoaderFunctionArgs } from "react-router";
 import { readThreads, readUidValidity } from "../cache/db";
 import { mailKeys } from "./keys";
 import { ACTIVE_ROLES, resolveRoles } from "./mailHelpers";
@@ -3641,12 +3642,12 @@ import {
   messageBodyQueryOptions,
 } from "./mailQueries";
 import { queryClient } from "./queryClient";
-import { getActiveAccountId } from "./sessionBridge";
+import { getActiveAccountId, getAuthenticatedAccountId } from "./sessionBridge";
 export async function mailLoader() {
   '/* "Hydrate page 0 from Dexie immediately so inbox paints with zero spinner" */';
 }
 export async function threadLoader({ params }: LoaderFunctionArgs) {
-  '/* "Non-blocking prefetch for all IMAP messages inside this grouped thread" */';
+  '/* "Executes logic for function threadLoader" */';
 }
 ```
 
@@ -3662,6 +3663,12 @@ let onUnauthorizedHandler: (accountId: string) => void = () => {
 };
 export function registerUnauthorizedHandler(fn: (accountId: string) => void) {
   '/* "Executes logic for function registerUnauthorizedHandler" */';
+}
+export function hasValidSession(accountId: string | null): accountId is string {
+  '/* "Executes logic for function hasValidSession" */';
+}
+export function getAuthenticatedAccountId(): string | null {
+  '/* "Executes logic for function getAuthenticatedAccountId" */';
 }
 export function getActiveAccountId(): string | null {
   '/* "Executes logic for function getActiveAccountId" */';
@@ -3691,13 +3698,14 @@ import {
   setSSEConnected,
   subscribeSSEConnected,
 } from "./mailQueries";
+import { getClientForAccount, hasValidSession } from "./sessionBridge";
 export function useMailSync() {
   useEffect(() => {
     const scheduleInvalidate = (role: FolderRole | "all") => {
       '/* "Executes logic for function scheduleInvalidate" */';
     };
     ('/* "Executes logic for function anonymous_arrow" */');
-  }, [isAuthenticated, activeAccount, apiClient, queryClient]);
+  }, [isAuthenticated, accountId, token, queryClient]);
   ('/* "Executes logic for function useMailSync" */');
 }
 export function useRealtimeConnected(): boolean {
@@ -7783,7 +7791,6 @@ export function RootLayout() {
     return (<AuthProvider>
       <AccountProvider>
         <ComposeProvider>
-          <MailSyncBridge/>
           <NavigationProgress/>
           <Outlet/>
           <HotKeys/>
@@ -7794,6 +7801,7 @@ export function RootLayout() {
 }
 export function ProtectedLayout() {
     return (<ProtectedRoute>
+      <MailSyncBridge/>
       <Outlet/>
     </ProtectedRoute>);
     '/* "Executes logic for function ProtectedLayout" */';

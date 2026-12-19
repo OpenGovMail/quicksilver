@@ -1,7 +1,7 @@
 import { APIClient, defaultBaseURL } from "../api/client";
-import { getSession } from "../core/accountStorage";
+import { getAccounts, getSession } from "../core/accountStorage";
 
-const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
+export const STORAGE_ACTIVE_ACCOUNT = "quicksilver_active_account";
 const clients = new Map<string, APIClient>();
 
 let onUnauthorizedHandler: (accountId: string) => void = () => {};
@@ -12,10 +12,47 @@ export function registerUnauthorizedHandler(fn: (accountId: string) => void) {
 
 export function getActiveAccountId(): string | null {
   try {
-    return localStorage.getItem(STORAGE_ACTIVE_ACCOUNT);
+    const accounts = getAccounts();
+    const urlAccountId = new URLSearchParams(window.location.search).get(
+      "account",
+    );
+    if (urlAccountId && accounts.some((a) => a.id === urlAccountId)) {
+      sessionStorage.setItem(STORAGE_ACTIVE_ACCOUNT, urlAccountId);
+      return urlAccountId;
+    }
+
+    const stored = sessionStorage.getItem(STORAGE_ACTIVE_ACCOUNT);
+    if (stored && accounts.some((a) => a.id === stored)) {
+      return stored;
+    }
+
+    if (accounts.length === 1) {
+      sessionStorage.setItem(STORAGE_ACTIVE_ACCOUNT, accounts[0].id);
+      return accounts[0].id;
+    }
+
+    return null;
   } catch {
     return null;
   }
+}
+
+export function hasValidSession(accountId: string | null): accountId is string {
+  if (!accountId) return false;
+  const session = getSession(accountId);
+  if (!session?.token) return false;
+  if (session.expiresAt) {
+    const expiresMs = new Date(session.expiresAt).getTime();
+    if (Number.isFinite(expiresMs) && expiresMs <= Date.now()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function getAuthenticatedAccountId(): string | null {
+  const accountId = getActiveAccountId();
+  return hasValidSession(accountId) ? accountId : null;
 }
 
 export function getClientForAccount(accountId: string): APIClient {

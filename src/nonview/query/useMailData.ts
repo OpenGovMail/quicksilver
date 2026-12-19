@@ -16,7 +16,7 @@ import {
 } from "./mailQueries";
 
 export function useMailboxData() {
-  const { activeAccount } = useAccount();
+  const { activeAccount, isAuthenticated } = useAccount();
   const accountId = activeAccount?.id ?? "";
   const queryClient = useQueryClient();
 
@@ -24,10 +24,10 @@ export function useMailboxData() {
   const [cursors, setCursors] = useState<
     Partial<Record<FolderRole, (number | undefined)[]>>
   >({});
-
+  const canFetch = isAuthenticated && Boolean(accountId);
   const mbQuery = useQuery({
     ...mailboxesQueryOptions(accountId),
-    enabled: Boolean(accountId),
+    enabled: canFetch,
   });
 
   const roles = useMemo(() => resolveRoles(mbQuery.data ?? []), [mbQuery.data]);
@@ -43,22 +43,22 @@ export function useMailboxData() {
       inboxPage,
       inboxBefore,
     ),
-    enabled: Boolean(accountId && roles.inbox),
+    enabled: canFetch && Boolean(roles.inbox),
   });
 
   const sentQuery = useQuery({
     ...folderPageQueryOptions(accountId, "sent", roles.sent ?? "Sent", 0),
-    enabled: Boolean(accountId && roles.sent),
+    enabled: canFetch && Boolean(roles.sent),
   });
 
   const draftsQuery = useQuery({
     ...folderPageQueryOptions(accountId, "drafts", roles.drafts ?? "Drafts", 0),
-    enabled: Boolean(accountId && roles.drafts),
+    enabled: canFetch && Boolean(roles.drafts),
   });
 
   const trashQuery = useQuery({
     ...folderPageQueryOptions(accountId, "trash", roles.trash ?? "Trash", 0),
-    enabled: Boolean(accountId && roles.trash),
+    enabled: canFetch && Boolean(roles.trash),
   });
 
   const emailThreads = useMemo(() => {

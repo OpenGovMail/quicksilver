@@ -1,5 +1,5 @@
 import { noop } from "@tanstack/react-query";
-import type { LoaderFunctionArgs } from "react-router";
+import { replace, type LoaderFunctionArgs } from "react-router";
 import { readThreads, readUidValidity } from "../cache/db";
 import { mailKeys } from "./keys";
 import { ACTIVE_ROLES, resolveRoles } from "./mailHelpers";
@@ -10,11 +10,11 @@ import {
   messageBodyQueryOptions,
 } from "./mailQueries";
 import { queryClient } from "./queryClient";
-import { getActiveAccountId } from "./sessionBridge";
+import {  getAuthenticatedAccountId } from "./sessionBridge";
 
 export async function mailLoader() {
-  const accountId = getActiveAccountId();
-  if (!accountId) return null;
+  const accountId = getAuthenticatedAccountId();
+  if (!accountId) return replace("/login");
 
   // Hydrate page 0 from Dexie immediately so inbox paints with zero spinner
   await Promise.all(
@@ -59,9 +59,10 @@ export async function mailLoader() {
 }
 
 export async function threadLoader({ params }: LoaderFunctionArgs) {
-  const accountId = getActiveAccountId();
+  const accountId = getAuthenticatedAccountId();
   const threadId = params.threadId;
-  if (!accountId || !threadId) return { threadId: threadId ?? "" };
+  if (!accountId) return replace("/login");
+  if (!threadId) return { threadId: "" };
 
   // Non-blocking prefetch for all IMAP messages inside this grouped thread
   const sourceIds = findSourceThreadIdsInCache(accountId, threadId);
