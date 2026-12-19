@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAccount } from "../core/AccountContext";
 import { type FolderRole, mailKeys } from "./keys";
 import { setSSEConnected } from "./mailQueries";
@@ -64,4 +64,13 @@ export function useMailSync(inboxName?: string): {
   }, [isAuthenticated, activeAccount, apiClient, inboxName, queryClient]);
 
   return { realtimeConnected: connected };
+}
+
+
+export function useRealtimeConnected(): boolean {
+  return useSyncExternalStore(
+    subscribeSSEConnected,
+    getSSEConnected,
+    () => false,
+  );
 }

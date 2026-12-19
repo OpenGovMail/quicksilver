@@ -35,8 +35,20 @@ export interface FolderPageData {
 }
 
 let sseConnected = false;
+const sseListeners = new Set<() => void>();
+
+export const getSSEConnected = () => sseConnected;
+
+export const subscribeSSEConnected = (listener: () => void) => {
+  sseListeners.add(listener);
+  return () => sseListeners.delete(listener);
+};
 export const setSSEConnected = (connected: boolean) => {
+  if (sseConnected === connected) return;
   sseConnected = connected;
+  sseListeners.forEach((listener) => {
+    listener();
+  });
 };
 
 export const mailboxesQueryOptions = (accountId: string) =>

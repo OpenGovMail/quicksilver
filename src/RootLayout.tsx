@@ -13,6 +13,7 @@ import { AuthProvider } from "./nonview/core/AuthContext";
 import { DataProvider } from "./nonview/core/DataContext";
 import { ComposeProvider } from "./view/moles/ComposeProvider";
 import ProtectedRoute from "./view/moles/ProtectedRoute";
+import { useMailSync } from "./nonview/query/useMailSync";
 
 export const RouteFallback = () => (
   <Box
@@ -54,12 +55,18 @@ const NavigationProgress = () => {
   );
 };
 
+const MailSyncBridge = (): null => {
+  useMailSync();
+  return null;
+};
+
 export function RootLayout() {
   return (
     <AuthProvider>
       <AccountProvider>
         <DataProvider>
           <ComposeProvider>
+            <MailSyncBridge />
             <NavigationProgress />
             <Outlet />
             <HotKeys />

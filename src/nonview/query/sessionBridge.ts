@@ -34,3 +34,7 @@ export function getClientForAccount(accountId: string): APIClient {
 export function clearClientForAccount(accountId: string) {
   clients.delete(accountId);
 }
+
+export function clearAllClients() {
+  clients.clear();
+}

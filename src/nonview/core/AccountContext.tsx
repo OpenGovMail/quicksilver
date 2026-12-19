@@ -26,6 +26,13 @@ import {
   toLoginRequest,
   updateAccount as updateAccountStorage,
 } from "./accountStorage";
+import {
+  clearClientForAccount,
+  registerUnauthorizedHandler,
+  clearAllClients,
+} from "../query/sessionBridge";
+import { queryClient } from "../query/queryClient";
+import { mailKeys } from "../query/keys";
 
 interface AccountContextValue {
   accounts: LinkedAccount[];
@@ -209,9 +216,19 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
       }
       removeSession(id);
       setSessions(getSessions());
+      queryClient.removeQueries({ queryKey: mailKeys.account(id) });
+      clearClientForAccount(id);
+      await clearAccount(id);
     },
     [authContext],
   );
+  const signOutRef = useRef(signOut);
+  signOutRef.current = signOut;
+  useEffect(() => {
+    registerUnauthorizedHandler((id) => {
+      void signOutRef.current(id);
+    });
+  }, []);
 
   const removeAccount = useCallback(
     async (id: string): Promise<void> => {
@@ -238,6 +255,9 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
           setActiveAccountId(null);
         }
       }
+      queryClient.removeQueries({ queryKey: mailKeys.account(id) });
+      clearClientForAccount(id);
+      await clearAccount(id);
     },
     [authContext, activeAccountId, switchAccount],
   );
@@ -249,6 +269,8 @@ export const AccountProvider: React.FC<AccountProviderProps> = ({
     setSessions(getSessions());
     sessionStorage.removeItem(STORAGE_ACTIVE_ACCOUNT);
     setActiveAccountId(null);
+    queryClient.clear();
+    clearAllClients();
   }, [authContext]);
 
   const value: AccountContextValue = {

@@ -17,6 +17,12 @@ import type { RecipientInputHandle } from "./RecipientInput";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
+import { useAccount } from "../../nonview/core/AccountContext";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import {
+  useSaveDraft,
+  useSendEmail,
+} from "../../nonview/query/useMailMutations";
 
 type ComposeMode = "plaintext" | "template";
 
@@ -85,9 +91,13 @@ const ComposePanel = ({
   onSent,
   onSavedDraft,
 }: ComposePanelProps) => {
-  const { contacts, sendEmail, saveDraft } = useData();
+  const { activeAccount } = useAccount();
+  const accountId = activeAccount?.id ?? "";
+  const { contacts } = useMailboxData();
+  const sendEmailMutation = useSendEmail(accountId);
+  const saveDraftMutation = useSaveDraft(accountId);
 
-  const { register, control, handleSubmit, getValues, setValue } =
+  const { control, handleSubmit, getValues, setValue } =
     useForm<ComposeFormValues>({
       resolver: zodResolver(composeSchema),
       defaultValues: {
@@ -181,7 +191,7 @@ const ComposePanel = ({
     return handleSubmit(async (data) => {
       const finalSubject = effectiveSubject(data);
       const built = await buildBody(data);
-      await sendEmail({
+      await sendEmailMutation.mutateAsync({
         to: data.recipients,
         subject: finalSubject,
         body: built.textToSend,
@@ -204,7 +214,7 @@ const ComposePanel = ({
     const data = getValues();
     const finalSubject = effectiveSubject(data);
     const built = await buildBody(data);
-    await saveDraft({
+    await saveDraftMutation.mutateAsync({
       to: data.recipients,
       subject: finalSubject,
       body: built.textToSend,

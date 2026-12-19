@@ -21,6 +21,9 @@ import AppLayout from "../moles/AppLayout";
 import { useCompose } from "../moles/ComposeProvider";
 import ThreadList from "../moles/ThreadList";
 import { useMiniSearch } from "react-minisearch";
+import { useMailboxData } from "../../nonview/query/useMailData";
+import { usePrefetchThread } from "../../nonview/query/usePrefetchThread";
+import { useRealtimeConnected } from "../../nonview/query/useMailSync";
 
 const SIDEBAR_WIDTH_KEY = "quicksilver_sidebar_width";
 const SIDEBAR_MIN_WIDTH = 280;
@@ -83,16 +86,21 @@ function MailPage() {
   const {
     emailThreads,
     loading,
-    refreshActive,
-    realtimeConnected,
-    prefetchMessages,
+    page,
+    total,
+    pageSize,
+    pageLoading,
+    nextPage,
+    prevPage,
+    refresh,
     getThread,
-  } = useData();
+  } = useMailboxData();
+  const prefetchThread = usePrefetchThread();
   const { openCompose } = useCompose();
   const [searchQuery, setSearchQuery] = useState("");
   const deferQuery = useDeferredValue(searchQuery, "");
   const queryRef = useRef(deferQuery);
-
+  const realtimeConnected = useRealtimeConnected();
   useEffect(() => {
     queryRef.current = deferQuery;
   }, [deferQuery]);
@@ -227,9 +235,9 @@ function MailPage() {
       threads={filteredThreads}
       loading={loading}
       emptyMessage={hasQuery ? "No emails match your search" : "No emails yet"}
-      onRefresh={hasQuery ? undefined : refreshActive}
+      onRefresh={refresh}
+      onPrefetch={(threadId) => prefetchThread(threadId, getThread(threadId))}
       live={realtimeConnected}
-      onPrefetch={prefetchMessages}
       selectedThreadId={threadId}
     />
   );
